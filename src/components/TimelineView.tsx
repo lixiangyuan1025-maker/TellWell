@@ -727,7 +727,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           ? 'Daily record updated'
           : sameDayQuickNote
             ? 'Saved & merged with today’s Quick Note'
-            : 'Saved to Monthly Daily Records'
+            : 'Saved to Memo'
       );
     }
 
@@ -1155,14 +1155,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       {/* Monthly Daily Records Module */}
       <section
         id="daily-record-input-window"
-        aria-label="Monthly Daily Records and Quick Input Window"
+        aria-label="Memo and Quick Input Window"
         className="bg-white border border-[#E7DDD7] rounded-xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 scroll-mt-16"
       >
         <div className="flex flex-col gap-2.5 border-b border-[#E7DDD7] pb-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="font-display text-base sm:text-lg font-semibold text-[#2D2223] truncate">
-                Monthly Daily Records
+              <h2 className="font-display text-base sm:text-lg font-semibold text-[#2D2223] whitespace-nowrap">
+                Memo
               </h2>
               <p className="hidden sm:block text-xs text-[#685859]">
                 Food, exercise, discomfort &amp; optional period days. Same-day Quick Notes merge automatically.
