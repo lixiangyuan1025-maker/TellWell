@@ -110,57 +110,48 @@ export const DoctorConsultView: React.FC<DoctorConsultViewProps> = ({
   };
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <section className="pb-6 border-b border-[#E7DDD7] space-y-2 max-w-3xl">
-        <p className="text-xs font-medium text-[#8C3B56]">
-          Paid Clinical Escalation · Bring Your Confirmed Timeline Directly to Licensed Care
-        </p>
-        <h1
-          className="font-display text-3xl font-bold tracking-tight text-[#2D2223]"
-          style={{ textWrap: 'balance' }}
-        >
-          Online Doctor Consultation Services
+    <div className="space-y-5 sm:space-y-6">
+      {/* Compact Header */}
+      <section className="pb-3.5 sm:pb-4 border-b border-[#E7DDD7] space-y-0.5 max-w-2xl">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#2D2223]">
+          Doctor Consult
         </h1>
-        <p className="text-sm text-[#685859] leading-relaxed">
-          TellWell organizes your longitudinal patterns and provides advisory-level guidance. When you need a clinical diagnosis, lab orders, or treatment plan, connect directly with a board-certified specialist with your Human-Confirmed Brief pre-attached.
+        <p className="text-xs sm:text-sm text-[#685859]">
+          Connect with a board-certified specialist with your confirmed health summary attached.
         </p>
       </section>
 
-      {/* Data Protection & Usage Tip Banner */}
+      {/* Data Protection Tip Strip */}
       <section
         aria-label="Consultation Data Protection Tip"
-        className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#685859]"
+        className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] sm:text-xs text-[#685859]"
       >
-        <div className="flex items-start gap-2.5">
+        <div className="flex items-center gap-2">
           <Lock
-            className="w-4 h-4 text-[#8C3B56] shrink-0 mt-0.5"
+            className="w-3.5 h-3.5 text-[#8C3B56] shrink-0"
             aria-hidden="true"
           />
           <p>
-            <strong className="font-semibold text-[#2D2223]">
-              Data usage &amp; protection tip:
-            </strong>{' '}
-            Clinicians only receive your Human-Confirmed timeline summary when you opt in below. Unconfirmed drafts ({deterministicSummary.unconfirmedExcludedCount}) and advisory chat conversations are never shared.
+            Shared only when you opt in below · Advisory chats stay private.
           </p>
         </div>
         <span className="font-mono tabular-nums text-[11px] text-[#8A797A] whitespace-nowrap shrink-0">
-          {deterministicSummary.confirmedCount} confirmed records ready
+          {deterministicSummary.confirmedCount} records ready
         </span>
       </section>
 
       {/* Step 1: Paid Consultation Tiers */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-base font-semibold text-[#2D2223]">
-            01. Choose a Paid Consultation Service
+      <section className="space-y-2.5 sm:space-y-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="font-display text-sm sm:text-base font-semibold text-[#2D2223]">
+            01. Choose Service
           </h2>
-          <p className="text-xs text-[#685859] mt-0.5">
-            Transparent flat-rate clinical services—no subscription required.
-          </p>
+          <span className="text-[11px] text-[#8A797A]">
+            Flat rate · no subscription
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {CONSULTATION_TIERS.map((tier) => {
             const active = tier.id === selectedTierId;
             return (
@@ -168,7 +159,7 @@ export const DoctorConsultView: React.FC<DoctorConsultViewProps> = ({
                 key={tier.id}
                 type="button"
                 onClick={() => setSelectedTierId(tier.id)}
-                className={`text-left rounded-xl p-5 border transition-colors flex flex-col justify-between ${
+                className={`text-left rounded-xl p-4 border transition-colors flex flex-col justify-between ${
                   active
                     ? 'bg-[#FDF4F6] border-[#8C3B56] ring-1 ring-[#8C3B56]'
                     : 'bg-white border-[#E7DDD7] hover:border-[#CBB9B2]'
@@ -215,19 +206,19 @@ export const DoctorConsultView: React.FC<DoctorConsultViewProps> = ({
       </section>
 
       {/* Step 2: Specialist Selection & Booking Form */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-4">
-          <h2 className="font-display text-base font-semibold text-[#2D2223]">
-            02. Select Specialist &amp; Time Slot
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        <div className="lg:col-span-7 bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3">
+          <h2 className="font-display text-sm sm:text-base font-semibold text-[#2D2223]">
+            02. Select Specialist &amp; Slot
           </h2>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {CLINICIAN_PROFILES.map((doc) => {
               const isSelected = doc.id === selectedClinicianId;
               return (
                 <div
                   key={doc.id}
-                  className={`border rounded-xl p-4 transition-colors ${
+                  className={`border rounded-xl p-3.5 transition-colors ${
                     isSelected
                       ? 'border-[#8C3B56] bg-[#FDF4F6]/60'
                       : 'border-[#E7DDD7] bg-white'
@@ -301,13 +292,13 @@ export const DoctorConsultView: React.FC<DoctorConsultViewProps> = ({
         {/* Step 3: Consent & Checkout Summary */}
         <form
           onSubmit={handleBookConsultation}
-          className="lg:col-span-5 bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-5"
+          className="lg:col-span-5 bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-4"
         >
           <div>
-            <h2 className="font-display text-base font-semibold text-[#2D2223]">
-              03. Pre-Visit Packet &amp; Booking Summary
+            <h2 className="font-display text-sm sm:text-base font-semibold text-[#2D2223]">
+              03. Summary &amp; Consent
             </h2>
-            <p className="text-xs text-[#685859] mt-0.5">
+            <p className="text-xs text-[#685859]">
               Review what your clinician receives before confirming.
             </p>
           </div>

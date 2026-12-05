@@ -80,55 +80,56 @@ export const MonthlyCalendarStrip: React.FC<MonthlyCalendarStripProps> = ({
   const selectedDayEntries = byDate.get(selectedDate) ?? [];
 
   return (
-    <div className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-xl p-4 space-y-3">
+    <div className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-xl p-3 sm:p-4 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(monthYm, -1))}
             aria-label="Previous month"
-            className="p-1.5 text-[#685859] hover:text-[#2D2223] bg-white border border-[#E7DDD7] rounded-md"
+            className="w-8 h-8 inline-flex items-center justify-center text-[#685859] hover:text-[#2D2223] bg-white border border-[#E7DDD7] rounded-md"
           >
             <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
-          <span className="font-display text-sm font-semibold text-[#2D2223] min-w-[132px] text-center">
+          <span className="font-display text-xs sm:text-sm font-semibold text-[#2D2223] min-w-[116px] sm:min-w-[132px] text-center">
             {formatMonthLabel(monthYm)}
           </span>
           <button
             type="button"
             onClick={() => onChangeMonth(shiftMonth(monthYm, 1))}
             aria-label="Next month"
-            className="p-1.5 text-[#685859] hover:text-[#2D2223] bg-white border border-[#E7DDD7] rounded-md"
+            className="w-8 h-8 inline-flex items-center justify-center text-[#685859] hover:text-[#2D2223] bg-white border border-[#E7DDD7] rounded-md"
           >
             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#685859]">
-          <span className="inline-flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2.5 text-[10px] sm:text-[11px] text-[#685859]">
+          <span className="inline-flex items-center gap-1">
             <span
               aria-hidden="true"
               className="w-2.5 h-2.5 rounded-xs bg-[#F6DCE4] border border-[#8C3B56]"
             />
-            Period logged
+            Period
           </span>
           {estimatedNextStartDate && (
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-1">
               <span
                 aria-hidden="true"
                 className="w-2.5 h-2.5 rounded-xs border border-dashed border-[#8C3B56] bg-white"
               />
-              Est. window ({estimatedNextStartDate})
+              Est. ({estimatedNextStartDate.slice(5)})
             </span>
           )}
-          <span className="text-[#8A797A]">Click any day to log</span>
+          <span className="hidden sm:inline text-[#8A797A]">Tap any day to log</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[#8A797A]">
+      <div className="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-[11px] font-medium text-[#8A797A]">
         {WEEKDAYS.map((w) => (
-          <div key={w} className="py-1">
-            {w}
+          <div key={w} className="py-0.5">
+            <span className="sm:hidden">{w[0]}</span>
+            <span className="hidden sm:inline">{w}</span>
           </div>
         ))}
       </div>
@@ -136,7 +137,7 @@ export const MonthlyCalendarStrip: React.FC<MonthlyCalendarStripProps> = ({
       <div className="grid grid-cols-7 gap-1">
         {cells.map((cell, idx) => {
           if (!cell) {
-            return <div key={`empty-${idx}`} className="h-12 sm:h-14" />;
+            return <div key={`empty-${idx}`} className="h-10 sm:h-12" />;
           }
           const dayItems = byDate.get(cell.iso) ?? [];
           const menstrualItem = dayItems.find((e) => e.category === 'menstrual');
@@ -179,16 +180,16 @@ export const MonthlyCalendarStrip: React.FC<MonthlyCalendarStripProps> = ({
                   ? `${cell.iso}: ${dayItems.map((i) => i.title).join(', ')}`
                   : `Log data for ${cell.iso}`
               }
-              className={`h-12 sm:h-14 rounded-lg border px-1.5 py-1 flex flex-col justify-between text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56] ${baseStyle} ${
+              className={`h-10 sm:h-12 rounded-lg border px-1 sm:px-1.5 py-0.5 sm:py-1 flex flex-col justify-between text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56] ${baseStyle} ${
                 isSelected ? 'ring-2 ring-[#8C3B56] ring-offset-1' : ''
               }`}
             >
               <div className="flex items-center justify-between w-full leading-none">
-                <span className="text-[11px] font-mono tabular-nums font-medium">
+                <span className="text-[10px] sm:text-[11px] font-mono tabular-nums font-medium">
                   {cell.dayNum}
                 </span>
                 {moodEmoji && (
-                  <span className="text-xs leading-none" aria-hidden="true">
+                  <span className="text-[10px] sm:text-xs leading-none" aria-hidden="true">
                     {moodEmoji}
                   </span>
                 )}

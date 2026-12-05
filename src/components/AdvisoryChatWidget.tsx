@@ -128,54 +128,62 @@ export const AdvisoryChatWidget: React.FC<AdvisoryChatWidgetProps> = ({
 
   if (!isOpen) {
     return (
-      <div className="no-print fixed bottom-5 right-5 z-40">
+      <div className="no-print fixed bottom-[68px] right-3 md:bottom-5 md:right-5 z-30">
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex items-center gap-2.5 px-4 py-3 text-sm font-medium text-white bg-[#8C3B56] rounded-xl shadow-lg hover:bg-[#742E45] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56]"
+          aria-label="Open Advisory Health Chat"
+          className="inline-flex items-center gap-2 px-3.5 h-11 md:px-4 md:h-12 text-xs md:text-sm font-medium text-white bg-[#8C3B56] rounded-full md:rounded-xl shadow-lg hover:bg-[#742E45] active:bg-[#5E2337] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56]"
         >
           <MessageSquare className="w-4 h-4 text-[#F8E6EB]" aria-hidden="true" />
-          <span>Advisory Health Chat</span>
+          <span className="sm:hidden">AI Chat</span>
+          <span className="hidden sm:inline">Advisory Chat</span>
         </button>
       </div>
     );
   }
 
   return (
-    <aside
-      aria-label="Advisory Health Chat Window"
-      className="no-print fixed bottom-4 right-4 z-40 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[82vh] flex flex-col bg-white border border-[#DFD2CB] rounded-xl shadow-2xl overflow-hidden"
-    >
-      {/* Header */}
-      <div className="px-4 py-3 bg-[#2D2223] text-white flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-display text-sm font-semibold truncate">
-            Advisory Health Chat
-          </h2>
-          <p className="text-[11px] text-[#DECED0] truncate">
-            Advisory level only · Not a medical diagnosis
-          </p>
+    <>
+      <div
+        aria-hidden="true"
+        onClick={() => setIsOpen(false)}
+        className="no-print fixed inset-0 z-40 bg-[#2D2223]/30 sm:hidden"
+      />
+      <aside
+        aria-label="Advisory Health Chat Window"
+        className="no-print fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-4 sm:right-4 z-50 w-full sm:w-[400px] max-h-[82vh] sm:max-h-[78vh] flex flex-col bg-white border-t sm:border border-[#DFD2CB] rounded-t-2xl sm:rounded-xl shadow-2xl overflow-hidden pb-safe"
+      >
+        {/* Header */}
+        <div className="px-4 py-3 bg-[#2D2223] text-white flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-display text-sm font-semibold truncate">
+              Advisory Health Chat
+            </h2>
+            <p className="text-[11px] text-[#DECED0] truncate">
+              Advisory only · Not a medical diagnosis
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            aria-label="Close advisory chat"
+            className="w-8 h-8 inline-flex items-center justify-center text-[#DECED0] hover:text-white rounded-md hover:bg-[#423435]"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsOpen(false)}
-          aria-label="Close advisory chat"
-          className="p-1.5 text-[#DECED0] hover:text-white rounded-md hover:bg-[#423435]"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
 
-      {/* Data Protection Tip Strip */}
-      <div className="px-4 py-2 bg-[#FBF8F6] border-b border-[#E7DDD7] text-[11px] text-[#685859] flex items-center gap-2">
-        <ShieldCheck
-          className="w-3.5 h-3.5 text-[#8C3B56] shrink-0"
-          aria-hidden="true"
-        />
-        <span>
-          <strong>Privacy tip:</strong> Avoid entering names, phones, or IDs—our guardrail masks PII and reads only confirmed entries.
-        </span>
-      </div>
+        {/* Data Protection Tip Strip */}
+        <div className="px-4 py-1.5 bg-[#FBF8F6] border-b border-[#E7DDD7] text-[11px] text-[#685859] flex items-center gap-2">
+          <ShieldCheck
+            className="w-3.5 h-3.5 text-[#8C3B56] shrink-0"
+            aria-hidden="true"
+          />
+          <span className="truncate">
+            <strong>Privacy tip:</strong> Skip names or IDs — reads confirmed records only.
+          </span>
+        </div>
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-white">
@@ -286,18 +294,19 @@ export const AdvisoryChatWidget: React.FC<AdvisoryChatWidgetProps> = ({
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask for nutrition/exercise tips, pattern clarity, or visit prep..."
-          className="flex-1 px-3 py-2 text-xs border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+          placeholder="Ask about logs, tips, or visit prep..."
+          className="flex-1 min-w-0 px-3 h-10 text-sm sm:text-xs border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
         />
         <button
           type="submit"
           disabled={isSending || !input.trim()}
           aria-label="Send advisory message"
-          className="p-2 text-white bg-[#8C3B56] rounded-lg hover:bg-[#742E45] disabled:opacity-50 shrink-0"
+          className="w-10 h-10 inline-flex items-center justify-center text-white bg-[#8C3B56] rounded-lg hover:bg-[#742E45] disabled:opacity-50 shrink-0"
         >
           <Send className="w-4 h-4" aria-hidden="true" />
         </button>
       </form>
-    </aside>
+      </aside>
+    </>
   );
 };

@@ -295,21 +295,21 @@ export const LogEntryModal: React.FC<LogEntryModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="log-entry-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D2223]/40 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#2D2223]/40 backdrop-blur-[2px] p-0 sm:p-4"
     >
-      <div className="bg-white border border-[#E7DDD7] rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E7DDD7] sticky top-0 bg-white z-10">
-          <div>
+      <div className="bg-white border-t sm:border border-[#E7DDD7] rounded-t-2xl sm:rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl pb-safe">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#E7DDD7] sticky top-0 bg-white z-10">
+          <div className="min-w-0 pr-2">
             <h2
               id="log-entry-title"
-              className="font-display text-lg font-semibold text-[#2D2223]"
+              className="font-display text-base sm:text-lg font-semibold text-[#2D2223] truncate"
             >
-              {isEditing ? 'Edit Health Record' : 'Add Medical or Lab Record'}
+              {isEditing ? 'Edit Record' : 'Add Medical / Lab'}
             </h2>
-            <p className="text-xs text-[#685859] mt-0.5">
+            <p className="text-[11px] sm:text-xs text-[#685859] truncate">
               {isEditing
-                ? `Updating ${editingEntry?.id}. Changes apply immediately across TellWell.`
-                : 'Log clinic checkups, lab panels, or medical visits (diagnosis & medications). For daily meals, mood, or period days, use Health Hub directly.'}
+                ? `Updating ${editingEntry?.id}`
+                : 'Clinic visits, lab panels, diagnosis & medications.'}
             </p>
           </div>
           <button

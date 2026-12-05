@@ -246,6 +246,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   const [quickNoteMergedFlag, setQuickNoteMergedFlag] = useState(false);
   const [showSavedQuickNotes, setShowSavedQuickNotes] = useState(false);
 
+  // Progressive disclosure states for concise mobile & desktop UX
+  const [isDailyFormOpen, setIsDailyFormOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+  const [showExtraDailyDetails, setShowExtraDailyDetails] = useState(false);
+  const [expandedDailyLists, setExpandedDailyLists] = useState<
+    Record<string, boolean>
+  >({});
+  const [showAllClinical, setShowAllClinical] = useState(false);
+
   // Inline Daily Record Input Window state (also supports inline editing!)
   const [editingDailyId, setEditingDailyId] = useState<string | null>(null);
   const [dailyDate, setDailyDate] = useState(todayIso);
@@ -441,6 +451,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   };
 
   const handleStartInlineEdit = (entry: TimelineEntry) => {
+    setIsDailyFormOpen(true);
     setEditingDailyId(entry.id);
     setDailyDate(entry.date);
     setDailyFood(entry.foodRecord ?? '');
@@ -451,6 +462,9 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     setDailySleep(
       entry.sleepHours !== undefined ? String(entry.sleepHours) : ''
     );
+    if (entry.symptoms && entry.symptoms.length > 0) {
+      setShowExtraDailyDetails(true);
+    }
     if (entry.category === 'menstrual') {
       setIsOnPeriod(true);
       setPeriodFlow(
@@ -479,8 +493,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   };
 
   const handleCalendarSelectDate = (isoDate: string) => {
+    setIsDailyFormOpen(true);
     handleChangeDailyDate(isoDate);
-    // If the clicked day has a single daily/menstrual entry, gently open it for viewing/editing; otherwise prepare a fresh log for that date
     const existing = entries.find(
       (e) =>
         e.date === isoDate &&
@@ -490,7 +504,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       handleStartInlineEdit(existing);
     } else {
       setEditingDailyId(null);
-      foodInputRef.current?.focus();
+      setTimeout(() => foodInputRef.current?.focus(), 120);
     }
   };
 
@@ -559,6 +573,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   };
 
   const handleOpenPeriodQuickLog = () => {
+    setIsDailyFormOpen(true);
     setEditingDailyId(null);
     handleTogglePeriodOn(true, dailyDate);
     const el = document.getElementById('daily-record-input-window');
@@ -747,25 +762,19 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   };
 
   return (
-    <div className="space-y-8">
-      {/* Editorial Hero Header */}
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E7DDD7]">
-        <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-medium text-[#8C3B56] tracking-wide">
-            Health Hub · Core Personal Data Recording Workspace
-          </p>
-          <h1
-            className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#2D2223]"
-            style={{ textWrap: 'balance' }}
-          >
-            Record your body metrics, mood, daily rhythm, and cycle history in one place.
+    <div className="space-y-5 sm:space-y-6">
+      {/* Compact Hero Header */}
+      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-4 border-b border-[#E7DDD7]">
+        <div className="min-w-0 space-y-0.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#2D2223]">
+            Health Hub
           </h1>
-          <p className="text-base text-[#685859] leading-relaxed">
-            Log everyday habits and optional period days right below, and use <strong>Add Medical / Lab</strong> in the top bar for clinic visits and lab panels.
+          <p className="text-xs sm:text-sm text-[#685859]">
+            Track body metrics, mood, daily habits, and cycle records in one place.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Alarm setting directly before the Monthly Report jump button */}
           <DailyReminderControl
             reminder={reminder}
@@ -775,55 +784,58 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           <button
             type="button"
             onClick={onGoToReport}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#2D2223] rounded-lg hover:bg-[#423435] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 h-10 text-xs sm:text-sm font-medium text-white bg-[#2D2223] rounded-lg hover:bg-[#423435] transition-colors whitespace-nowrap shrink-0"
           >
             <span>Monthly Report</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={onGoToConsult}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#8C3B56] bg-[#FDF4F6] border border-[#E9CFD7] rounded-lg hover:bg-[#F8E6EB] transition-colors whitespace-nowrap shrink-0"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 h-10 text-sm font-medium text-[#8C3B56] bg-[#FDF4F6] border border-[#E9CFD7] rounded-lg hover:bg-[#F8E6EB] transition-colors whitespace-nowrap shrink-0"
           >
             <Stethoscope className="w-4 h-4" aria-hidden="true" />
-            <span>Doctor Consult</span>
+            <span>Consult</span>
           </button>
         </div>
       </section>
 
-      {/* 4 Main Personal Data Sections: Height, Weight, BMI Calculation, Mood + Quick Note */}
+      {/* 4 Main Personal Data Sections: 2x2 on phones, 4-col on desktop */}
       <section
         aria-label="Personal Body & Mood Baseline Data"
-        className="space-y-3"
+        className="space-y-2.5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#685859]">
-            <span className="font-semibold text-[#2D2223]">
-              Today&apos;s Baseline
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-[#685859] min-w-0 truncate">
+            <span className="font-semibold text-[#2D2223] shrink-0">
+              Baseline
             </span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">{todayIso}</span>
+            <span className="font-mono tabular-nums shrink-0">
+              <span className="sm:hidden">{todayIso.slice(5)}</span>
+              <span className="hidden sm:inline">{todayIso}</span>
+            </span>
             {currentCycleDay !== null &&
               currentCycleDay >= 1 &&
               currentCycleDay <= 60 && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums text-[#8A797A]">
-                    Cycle Day {currentCycleDay}
+                  <span className="font-mono tabular-nums text-[#8A797A] truncate">
+                    CD {currentCycleDay}
                     {deterministicSummary.avgCycleLength
-                      ? ` (avg ${deterministicSummary.avgCycleLength}d)`
+                      ? ` (${deterministicSummary.avgCycleLength}d avg)`
                       : ''}
                   </span>
                 </>
               )}
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {savedQuickNotes.length > 0 && (
               <button
                 type="button"
                 onClick={() => setShowSavedQuickNotes((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-xs text-[#685859] hover:text-[#2D2223] whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-[#685859] hover:text-[#2D2223] whitespace-nowrap min-h-[32px]"
               >
                 <span className="font-mono tabular-nums">
                   {savedQuickNotes.length} saved
@@ -836,14 +848,14 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
               </button>
             )}
             {lastQuickNoteTime && (
-              <span className="text-[11px] font-mono tabular-nums text-[#356859] hidden sm:inline">
-                Saved {lastQuickNoteTime}
+              <span className="text-[11px] font-mono tabular-nums text-[#356859] hidden md:inline">
+                {lastQuickNoteTime}
               </span>
             )}
             <button
               type="button"
               onClick={() => saveQuickNoteSnapshot()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#8C3B56] bg-[#FDF4F6] border border-[#E9CFD7] rounded-lg hover:bg-[#F8E6EB] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56]"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-8 sm:h-9 text-xs font-medium text-[#8C3B56] bg-[#FDF4F6] border border-[#E9CFD7] rounded-lg hover:bg-[#F8E6EB] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56]"
             >
               {quickNoteUpdatedFlash ? (
                 <>
@@ -863,21 +875,21 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
           {/* 1. Height */}
-          <div className="bg-white border border-[#E7DDD7] rounded-xl p-5 flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2">
+          <div className="bg-white border border-[#E7DDD7] rounded-xl p-3 sm:p-4 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-1">
               <label
                 htmlFor="profile-height-cm"
-                className="text-xs font-medium text-[#685859]"
+                className="text-[11px] sm:text-xs font-medium text-[#685859]"
               >
                 Height
               </label>
-              <span className="text-[11px] font-mono text-[#8A797A]">
-                Editable · cm
+              <span className="text-[10px] sm:text-[11px] font-mono text-[#8A797A]">
+                cm
               </span>
             </div>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline gap-1.5">
               <input
                 id="profile-height-cm"
                 type="number"
@@ -891,31 +903,33 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     heightCm: Number(e.target.value) || 0,
                   })
                 }
-                className="w-28 px-2.5 py-1.5 text-2xl font-semibold font-mono tabular-nums text-[#2D2223] bg-[#FBF8F6] border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                className="w-20 sm:w-24 px-2 py-1 text-lg sm:text-2xl font-semibold font-mono tabular-nums text-[#2D2223] bg-[#FBF8F6] border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
               />
-              <span className="text-sm font-mono text-[#685859]">cm</span>
+              <span className="text-xs sm:text-sm font-mono text-[#685859]">
+                cm
+              </span>
             </div>
-            <p className="text-xs text-[#685859] font-mono tabular-nums">
+            <p className="text-[11px] text-[#8A797A] font-mono tabular-nums truncate">
               {userProfile.heightCm > 0
-                ? `${(userProfile.heightCm / 100).toFixed(2)} m · Used for BMI & AI context`
-                : 'Enter height in cm'}
+                ? `${(userProfile.heightCm / 100).toFixed(2)} m`
+                : 'Enter cm'}
             </p>
           </div>
 
           {/* 2. Weight */}
-          <div className="bg-white border border-[#E7DDD7] rounded-xl p-5 flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2">
+          <div className="bg-white border border-[#E7DDD7] rounded-xl p-3 sm:p-4 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-1">
               <label
                 htmlFor="profile-weight-kg"
-                className="text-xs font-medium text-[#685859]"
+                className="text-[11px] sm:text-xs font-medium text-[#685859]"
               >
                 Weight
               </label>
-              <span className="text-[11px] font-mono text-[#8A797A]">
-                Editable · kg
+              <span className="text-[10px] sm:text-[11px] font-mono text-[#8A797A]">
+                kg
               </span>
             </div>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline gap-1.5">
               <input
                 id="profile-weight-kg"
                 type="number"
@@ -929,35 +943,37 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     weightKg: Number(e.target.value) || 0,
                   })
                 }
-                className="w-28 px-2.5 py-1.5 text-2xl font-semibold font-mono tabular-nums text-[#2D2223] bg-[#FBF8F6] border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                className="w-20 sm:w-24 px-2 py-1 text-lg sm:text-2xl font-semibold font-mono tabular-nums text-[#2D2223] bg-[#FBF8F6] border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
               />
-              <span className="text-sm font-mono text-[#685859]">kg</span>
+              <span className="text-xs sm:text-sm font-mono text-[#685859]">
+                kg
+              </span>
             </div>
-            <p className="text-xs text-[#685859] font-mono tabular-nums">
+            <p className="text-[11px] text-[#8A797A] font-mono tabular-nums truncate">
               {userProfile.weightKg > 0
-                ? `${Math.round(userProfile.weightKg * 2.20462)} lb approx.`
-                : 'Enter weight in kg'}
+                ? `~${Math.round(userProfile.weightKg * 2.20462)} lb`
+                : 'Enter kg'}
             </p>
           </div>
 
           {/* 3. BMI Calculation */}
-          <div className="bg-white border border-[#E7DDD7] rounded-xl p-5 flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#685859]">
-                BMI Calculation
+          <div className="bg-white border border-[#E7DDD7] rounded-xl p-3 sm:p-4 flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] sm:text-xs font-medium text-[#685859]">
+                BMI
               </span>
-              <span className="text-[11px] font-mono text-[#8C3B56]">
-                Auto-computed
+              <span className="text-[10px] sm:text-[11px] font-mono text-[#8C3B56]">
+                Auto
               </span>
             </div>
-            <p className="text-2xl font-semibold font-mono tabular-nums text-[#2D2223] py-1.5">
+            <p className="text-lg sm:text-2xl font-semibold font-mono tabular-nums text-[#2D2223] py-1">
               {bmiValue !== null ? `${bmiValue}` : '—'}
-              <span className="text-sm font-normal text-[#685859] ml-1.5">
+              <span className="text-[11px] sm:text-sm font-normal text-[#685859] ml-1">
                 kg/m²
               </span>
             </p>
             <p
-              className={`text-xs font-medium ${
+              className={`text-[11px] sm:text-xs font-medium truncate ${
                 bmiValue !== null && bmiValue >= 18.5 && bmiValue < 25
                   ? 'text-[#356859]'
                   : 'text-[#925814]'
@@ -968,10 +984,12 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           </div>
 
           {/* 4. Mood (Weather-based with expressive emojis) */}
-          <div className="bg-white border border-[#E7DDD7] rounded-xl p-5 flex flex-col justify-between space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#685859]">Mood</span>
-              <span className="text-[11px] font-medium text-[#8C3B56] whitespace-nowrap">
+          <div className="bg-white border border-[#E7DDD7] rounded-xl p-3 sm:p-4 flex flex-col justify-between gap-1.5">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] sm:text-xs font-medium text-[#685859]">
+                Mood
+              </span>
+              <span className="text-[10px] sm:text-[11px] font-medium text-[#8C3B56] truncate">
                 {selectedMood.emoji} {selectedMood.label}
               </span>
             </div>
@@ -979,10 +997,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             <div
               role="radiogroup"
               aria-label="Today's weather mood"
-              className="grid grid-cols-2 gap-1.5"
+              className="grid grid-cols-2 gap-1"
             >
               {MOOD_WEATHER_OPTIONS.map((option) => {
                 const active = userProfile.mood === option.id;
+                const shortLabel =
+                  option.id === 'light_rain'
+                    ? 'Rain'
+                    : option.id === 'stormy'
+                      ? 'Storm'
+                      : option.label;
                 return (
                   <button
                     key={option.id}
@@ -992,23 +1016,24 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     onClick={() =>
                       onUpdateProfile({ ...userProfile, mood: option.id })
                     }
-                    className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs rounded-lg border transition-all duration-150 active:scale-[0.97] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56] ${
+                    className={`inline-flex items-center justify-center gap-1 px-1.5 py-1.5 text-[10px] sm:text-xs rounded-md border transition-all duration-150 active:scale-[0.97] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56] ${
                       active
                         ? MOOD_ACTIVE_STYLES[option.id]
                         : 'bg-[#FBF8F6] border-[#E7DDD7] text-[#685859] hover:border-[#CBB9B2] hover:text-[#2D2223]'
                     }`}
                   >
-                    <span className="text-sm leading-none" aria-hidden="true">
+                    <span className="text-xs sm:text-sm leading-none" aria-hidden="true">
                       {option.emoji}
                     </span>
-                    <span>{option.label}</span>
+                    <span className="sm:hidden">{shortLabel}</span>
+                    <span className="hidden sm:inline">{option.label}</span>
                   </button>
                 );
               })}
             </div>
 
             <p
-              className="text-[11px] text-[#685859] truncate"
+              className="hidden sm:block text-[11px] text-[#8A797A] truncate"
               title={selectedMood.vibeNote}
             >
               {selectedMood.vibeNote}
@@ -1127,52 +1152,131 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         )}
       </section>
 
-      {/* Monthly Daily Records Module (Directly Beneath the 4 Main Data Sections) */}
+      {/* Monthly Daily Records Module */}
       <section
         id="daily-record-input-window"
         aria-label="Monthly Daily Records and Quick Input Window"
-        className="bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-5 scroll-mt-20"
+        className="bg-white border border-[#E7DDD7] rounded-xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 scroll-mt-16"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E7DDD7] pb-4">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-[#2D2223]">
-              Monthly Daily Records · Food, Exercise, Discomfort &amp; Menstrual
-            </h2>
-            <p className="text-xs text-[#685859] mt-0.5">
-              Same-day Quick Notes merge automatically. Click the pencil icon on any card to edit, or open the calendar for a monthly view.
-            </p>
+        <div className="flex flex-col gap-2.5 border-b border-[#E7DDD7] pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="font-display text-base sm:text-lg font-semibold text-[#2D2223] truncate">
+                Monthly Daily Records
+              </h2>
+              <p className="hidden sm:block text-xs text-[#685859]">
+                Food, exercise, discomfort &amp; optional period days. Same-day Quick Notes merge automatically.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {/* Mobile month select */}
+              <select
+                aria-label="Filter by month"
+                value={selectedMonth}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSelectedMonth(val);
+                  if (val !== 'all') setCalendarMonth(val);
+                }}
+                className="md:hidden h-9 px-2 text-xs font-mono tabular-nums bg-[#FBF8F6] border border-[#DFD2CB] rounded-lg text-[#2D2223] focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+              >
+                <option value="all">All mo.</option>
+                {availableMonths.map((ym) => (
+                  <option key={ym} value={ym}>
+                    {ym}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!showCalendar && selectedMonth !== 'all') {
+                    setCalendarMonth(selectedMonth);
+                  } else if (
+                    !showCalendar &&
+                    availableMonths.length > 0 &&
+                    !entries.some((e) => e.date.startsWith(calendarMonth))
+                  ) {
+                    setCalendarMonth(availableMonths[availableMonths.length - 1]);
+                  }
+                  setShowCalendar((prev) => !prev);
+                }}
+                aria-pressed={showCalendar}
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                  showCalendar
+                    ? 'bg-[#FDF4F6] text-[#8C3B56] border-[#8C3B56]'
+                    : 'bg-white text-[#2D2223] border-[#DFD2CB] hover:bg-[#FBF8F6]'
+                }`}
+              >
+                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">
+                  {showCalendar ? 'Hide Calendar' : 'Calendar'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsDailyFormOpen((prev) => !prev)}
+                aria-expanded={isDailyFormOpen}
+                className={`inline-flex items-center gap-1 px-2.5 sm:px-3 h-9 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                  isDailyFormOpen
+                    ? 'bg-[#F4EDE9] text-[#2D2223] border-[#DFD2CB]'
+                    : 'bg-[#8C3B56] text-white border-[#8C3B56] hover:bg-[#742E45]'
+                }`}
+              >
+                {isDailyFormOpen ? (
+                  <>
+                    <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Hide Form</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Log Today</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                if (!showCalendar && selectedMonth !== 'all') {
-                  setCalendarMonth(selectedMonth);
-                } else if (
-                  !showCalendar &&
-                  availableMonths.length > 0 &&
-                  !entries.some((e) => e.date.startsWith(calendarMonth))
-                ) {
-                  setCalendarMonth(availableMonths[availableMonths.length - 1]);
-                }
-                setShowCalendar((prev) => !prev);
-              }}
-              aria-pressed={showCalendar}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
-                showCalendar
-                  ? 'bg-[#FDF4F6] text-[#8C3B56] border-[#8C3B56]'
-                  : 'bg-white text-[#2D2223] border-[#DFD2CB] hover:bg-[#FBF8F6]'
-              }`}
+          <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar -mx-0.5 px-0.5">
+            <div
+              role="tablist"
+              aria-label="Daily record sub-sections"
+              className="inline-flex items-center gap-0.5 p-1 bg-[#F4EDE9] rounded-lg shrink-0"
             >
-              <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{showCalendar ? 'Hide Calendar' : 'Calendar'}</span>
-            </button>
+              {(
+                [
+                  ['all', 'All 4'],
+                  ['food', 'Food'],
+                  ['exercise', 'Exercise'],
+                  ['discomfort', 'Discomfort'],
+                  ['menstrual', 'Period'],
+                ] as Array<[DailySubSectionFilter, string]>
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={subSectionFilter === key}
+                  onClick={() => setSubSectionFilter(key)}
+                  className={`px-2.5 py-1.5 sm:py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    subSectionFilter === key
+                      ? 'bg-white text-[#8C3B56] shadow-xs'
+                      : 'text-[#685859] hover:text-[#2D2223]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
             <div
               role="group"
               aria-label="Filter by month"
-              className="inline-flex items-center gap-1 p-1 bg-[#F4EDE9] rounded-lg"
+              className="hidden md:inline-flex items-center gap-0.5 p-1 bg-[#F4EDE9] rounded-lg shrink-0"
             >
               <button
                 type="button"
@@ -1183,7 +1287,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     : 'text-[#685859] hover:text-[#2D2223]'
                 }`}
               >
-                All Months
+                All
               </button>
               {availableMonths.map((ym) => (
                 <button
@@ -1193,7 +1297,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                     setSelectedMonth(ym);
                     setCalendarMonth(ym);
                   }}
-                  className={`px-2.5 py-1 text-xs font-mono tabular-nums font-medium rounded-md transition-colors whitespace-nowrap ${
+                  className={`px-2 py-1 text-xs font-mono tabular-nums font-medium rounded-md transition-colors whitespace-nowrap ${
                     selectedMonth === ym
                       ? 'bg-white text-[#2D2223] shadow-xs'
                       : 'text-[#685859] hover:text-[#2D2223]'
@@ -1203,39 +1307,16 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                 </button>
               ))}
             </div>
-
-            <div
-              role="tablist"
-              aria-label="Daily record sub-sections"
-              className="inline-flex items-center gap-1 p-1 bg-[#F4EDE9] rounded-lg"
-            >
-              {(
-                [
-                  ['all', 'All 4'],
-                  ['food', 'Food'],
-                  ['exercise', 'Exercise'],
-                  ['discomfort', 'Discomfort'],
-                  ['menstrual', 'Menstrual'],
-                ] as Array<[DailySubSectionFilter, string]>
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={subSectionFilter === key}
-                  onClick={() => setSubSectionFilter(key)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                    subSectionFilter === key
-                      ? 'bg-white text-[#8C3B56] shadow-xs'
-                      : 'text-[#685859] hover:text-[#2D2223]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
+
+        {/* Saved feedback when form is collapsed */}
+        {!isDailyFormOpen && dailySavedNotice && (
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#356859] bg-[#F2F7F5] border border-[#C8DDD5] rounded-lg px-3 py-2">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{dailySavedNotice}</span>
+          </div>
+        )}
 
         {/* Optional Visual Monthly Mood & Cycle Calendar */}
         {showCalendar && (
@@ -1249,1023 +1330,1141 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           />
         )}
 
-        {/* Inline Daily Record Data Input Window with Brief Description & Edit Support */}
-        <form
-          onSubmit={handleSaveDailyRecord}
-          className={`border rounded-xl p-5 space-y-4 transition-colors ${
-            editingDailyId
-              ? 'bg-[#FDF4F6]/70 border-[#D8A7B8]'
-              : 'bg-[#FBF8F6] border-[#E7DDD7]'
-          }`}
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display text-sm font-semibold text-[#2D2223]">
-                {editingDailyId
-                  ? `Editing Record · ${dailyDate}`
-                  : 'Daily Record Input Window'}
-              </h3>
-              <p className="text-xs text-[#685859] mt-0.5">
-                {editingDailyId
-                  ? 'Update any field below and click Save Changes, or cancel to start a fresh entry.'
-                  : 'Fill in any field you like—one, two, or all four. Leave Menstrual Period off if you are not on your period today.'}
-              </p>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              {editingDailyId && (
-                <button
-                  type="button"
-                  onClick={() => resetDailyForm(todayIso)}
-                  className="text-xs font-medium text-[#685859] hover:text-[#2D2223] underline underline-offset-4 whitespace-nowrap"
-                >
-                  Cancel edit
-                </button>
-              )}
-              {dailySavedNotice && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#356859]">
-                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  {dailySavedNotice}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label
-                htmlFor="daily-food-input"
-                className="block text-xs font-medium text-[#8C3B56] mb-1"
-              >
-                1. Food Record
-              </label>
-              <textarea
-                ref={foodInputRef}
-                id="daily-food-input"
-                rows={2}
-                value={dailyFood}
-                onChange={(e) => setDailyFood(e.target.value)}
-                placeholder="Meals, protein/iron intake, snacks, water (e.g., oatmeal, spinach salmon bowl, 1.8L water)..."
-                className="w-full px-3 py-2 text-xs bg-white border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="daily-exercise-input"
-                className="block text-xs font-medium text-[#356859] mb-1"
-              >
-                2. Exercise Record
-              </label>
-              <textarea
-                id="daily-exercise-input"
-                rows={2}
-                value={dailyExercise}
-                onChange={(e) => setDailyExercise(e.target.value)}
-                placeholder="Workout, walking, stretching, duration or rest day (e.g., 30 min brisk walk, light yoga)..."
-                className="w-full px-3 py-2 text-xs bg-white border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="daily-discomfort-input"
-                className="block text-xs font-medium text-[#925814] mb-1"
-              >
-                3. Physical Discomfort Symptoms
-              </label>
-              <textarea
-                id="daily-discomfort-input"
-                rows={2}
-                value={dailyDiscomfort}
-                onChange={(e) => setDailyDiscomfort(e.target.value)}
-                placeholder="Cramps, headache, bloating, fatigue timing or severity (e.g., mild afternoon fatigue, lower back ache)..."
-                className="w-full px-3 py-2 text-xs bg-white border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
-              />
-            </div>
-          </div>
-
-          {/* 4. Optional Menstrual Period Record (Simple, concise, smart Day suggestion) */}
-          <div
-            className={`rounded-lg border px-4 py-3 transition-colors space-y-3 ${
-              isOnPeriod
-                ? 'bg-[#FDF4F6] border-[#E5C5D0]'
-                : 'bg-white border-[#E7DDD7]'
+        {/* Collapsible Inline Daily Record Input Window */}
+        {isDailyFormOpen && (
+          <form
+            onSubmit={handleSaveDailyRecord}
+            className={`border rounded-xl p-3.5 sm:p-4 space-y-3 transition-colors ${
+              editingDailyId
+                ? 'bg-[#FDF4F6]/70 border-[#D8A7B8]'
+                : 'bg-[#FBF8F6] border-[#E7DDD7]'
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2 text-xs">
-                <Droplets
-                  className="w-4 h-4 text-[#8C3B56] shrink-0"
-                  aria-hidden="true"
-                />
-                <span className="font-medium text-[#8C3B56]">
-                  4. Menstrual Period Record
-                </span>
-                <span
-                  className="text-[#8A797A] hidden sm:inline"
-                  aria-hidden="true"
-                >
-                  ·
-                </span>
-                <span className="text-[#685859] hidden sm:inline">
-                  Optional — leave off if not on your period
-                </span>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="font-display text-xs sm:text-sm font-semibold text-[#2D2223]">
+                  {editingDailyId
+                    ? `Editing · ${dailyDate}`
+                    : 'Quick Daily Log'}
+                </h3>
+                <p className="text-[11px] text-[#8A797A] truncate">
+                  Fill any field you want — leave Period off if not menstruating.
+                </p>
               </div>
-
-              <div
-                role="group"
-                aria-label="Menstrual period status"
-                className="inline-flex items-center gap-1 p-0.5 bg-[#F4EDE9] rounded-md self-start sm:self-auto shrink-0"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleTogglePeriodOn(false)}
-                  className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                    !isOnPeriod
-                      ? 'bg-white text-[#2D2223] shadow-xs'
-                      : 'text-[#685859] hover:text-[#2D2223]'
-                  }`}
-                >
-                  Not on period
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleTogglePeriodOn(true)}
-                  className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
-                    isOnPeriod
-                      ? 'bg-[#8C3B56] text-white shadow-xs'
-                      : 'text-[#685859] hover:text-[#2D2223]'
-                  }`}
-                >
-                  On my period
-                </button>
+              <div className="flex items-center gap-2.5 shrink-0">
+                {editingDailyId && (
+                  <button
+                    type="button"
+                    onClick={() => resetDailyForm(todayIso)}
+                    className="text-xs font-medium text-[#685859] hover:text-[#2D2223] underline underline-offset-4 whitespace-nowrap"
+                  >
+                    Cancel
+                  </button>
+                )}
+                {dailySavedNotice && (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[#356859]">
+                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">{dailySavedNotice}</span>
+                    <span className="sm:hidden">Saved</span>
+                  </span>
+                )}
               </div>
             </div>
 
-            {isOnPeriod && (
-              <div className="pt-2 border-t border-[#E9CFD7] space-y-2">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-                  {/* Flow selector */}
-                  <div className="lg:col-span-4 space-y-1">
-                    <span className="block text-[11px] font-medium text-[#685859]">
-                      Flow Level
-                    </span>
-                    <div className="grid grid-cols-4 gap-1">
-                      {PERIOD_FLOW_OPTIONS.map((level) => {
-                        const active = periodFlow === level;
-                        return (
-                          <button
-                            key={level}
-                            type="button"
-                            onClick={() => setPeriodFlow(level)}
-                            className={`py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
-                              active
-                                ? 'bg-[#8C3B56] text-white border-[#8C3B56]'
-                                : 'bg-white text-[#2D2223] border-[#DFD2CB] hover:border-[#8C3B56]'
-                            }`}
-                          >
-                            {level}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              <div>
+                <label
+                  htmlFor="daily-food-input"
+                  className="block text-[11px] font-medium text-[#8C3B56] mb-1"
+                >
+                  1. Food
+                </label>
+                <textarea
+                  ref={foodInputRef}
+                  id="daily-food-input"
+                  rows={2}
+                  value={dailyFood}
+                  onChange={(e) => setDailyFood(e.target.value)}
+                  placeholder="Meals, protein/iron, water..."
+                  className="w-full px-2.5 py-1.5 text-sm sm:text-xs bg-white border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                />
+              </div>
 
-                  {/* Cycle Day + Start Date */}
-                  <div className="lg:col-span-3 flex items-end gap-2">
-                    <div className="w-20 space-y-1">
+              <div>
+                <label
+                  htmlFor="daily-exercise-input"
+                  className="block text-[11px] font-medium text-[#356859] mb-1"
+                >
+                  2. Exercise
+                </label>
+                <textarea
+                  id="daily-exercise-input"
+                  rows={2}
+                  value={dailyExercise}
+                  onChange={(e) => setDailyExercise(e.target.value)}
+                  placeholder="Walk, yoga, workout, or rest..."
+                  className="w-full px-2.5 py-1.5 text-sm sm:text-xs bg-white border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="daily-discomfort-input"
+                  className="block text-[11px] font-medium text-[#925814] mb-1"
+                >
+                  3. Discomfort
+                </label>
+                <textarea
+                  id="daily-discomfort-input"
+                  rows={2}
+                  value={dailyDiscomfort}
+                  onChange={(e) => setDailyDiscomfort(e.target.value)}
+                  placeholder="Cramps, headache, fatigue..."
+                  className="w-full px-2.5 py-1.5 text-sm sm:text-xs bg-white border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                />
+              </div>
+            </div>
+
+            {/* 4. Optional Menstrual Period Record */}
+            <div
+              className={`rounded-lg border px-3 py-2 transition-colors space-y-2.5 ${
+                isOnPeriod
+                  ? 'bg-[#FDF4F6] border-[#E5C5D0]'
+                  : 'bg-white border-[#E7DDD7]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs min-w-0">
+                  <Droplets
+                    className="w-3.5 h-3.5 text-[#8C3B56] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="font-medium text-[#8C3B56] truncate">
+                    4. Period
+                  </span>
+                  <span className="text-[11px] text-[#8A797A] hidden sm:inline">
+                    · Optional (syncs to All Records)
+                  </span>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Menstrual period status"
+                  className="inline-flex items-center gap-0.5 p-0.5 bg-[#F4EDE9] rounded-md shrink-0"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePeriodOn(false)}
+                    className={`px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded transition-colors whitespace-nowrap ${
+                      !isOnPeriod
+                        ? 'bg-white text-[#2D2223] shadow-xs'
+                        : 'text-[#685859] hover:text-[#2D2223]'
+                    }`}
+                  >
+                    Off
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePeriodOn(true)}
+                    className={`px-2.5 py-1 text-[11px] sm:text-xs font-medium rounded transition-colors whitespace-nowrap ${
+                      isOnPeriod
+                        ? 'bg-[#8C3B56] text-white shadow-xs'
+                        : 'text-[#685859] hover:text-[#2D2223]'
+                    }`}
+                  >
+                    On period
+                  </button>
+                </div>
+              </div>
+
+              {isOnPeriod && (
+                <div className="pt-2 border-t border-[#E9CFD7] space-y-2">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
+                    <div className="lg:col-span-4 space-y-1">
+                      <span className="block text-[11px] font-medium text-[#685859]">
+                        Flow
+                      </span>
+                      <div className="grid grid-cols-4 gap-1">
+                        {PERIOD_FLOW_OPTIONS.map((level) => {
+                          const active = periodFlow === level;
+                          return (
+                            <button
+                              key={level}
+                              type="button"
+                              onClick={() => setPeriodFlow(level)}
+                              className={`h-8 sm:h-7 text-[11px] font-medium rounded-md border transition-colors whitespace-nowrap ${
+                                active
+                                  ? 'bg-[#8C3B56] text-white border-[#8C3B56]'
+                                  : 'bg-white text-[#2D2223] border-[#DFD2CB] hover:border-[#8C3B56]'
+                              }`}
+                            >
+                              {level}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-3 flex items-end gap-2">
+                      <div className="w-16 space-y-1">
+                        <label
+                          htmlFor="period-day-input"
+                          className="block text-[11px] font-medium text-[#685859]"
+                        >
+                          Day
+                        </label>
+                        <input
+                          id="period-day-input"
+                          type="number"
+                          min={1}
+                          max={15}
+                          value={periodDay}
+                          onChange={(e) => {
+                            setPeriodDay(
+                              Math.max(1, Math.min(15, Number(e.target.value) || 1))
+                            );
+                            setPeriodDayHint(null);
+                          }}
+                          className="w-full h-8 sm:h-7 px-2 text-xs font-mono tabular-nums bg-white border border-[#DFD2CB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                        />
+                      </div>
+                      <label className="flex items-center gap-1.5 h-8 sm:h-7 text-xs text-[#2D2223] cursor-pointer whitespace-nowrap">
+                        <input
+                          type="checkbox"
+                          checked={periodDay === 1}
+                          onChange={(e) => {
+                            setPeriodDay(e.target.checked ? 1 : 2);
+                            setPeriodDayHint(null);
+                          }}
+                          className="h-4 w-4 rounded border-[#DFD2CB] text-[#8C3B56] focus:ring-[#8C3B56]"
+                        />
+                        <span>Day 1 start</span>
+                      </label>
+                    </div>
+
+                    <div className="lg:col-span-5 space-y-1">
                       <label
-                        htmlFor="period-day-input"
+                        htmlFor="period-note-input"
                         className="block text-[11px] font-medium text-[#685859]"
                       >
-                        Period Day
+                        Note (optional)
                       </label>
                       <input
-                        id="period-day-input"
-                        type="number"
-                        min={1}
-                        max={15}
-                        value={periodDay}
-                        onChange={(e) => {
-                          setPeriodDay(
-                            Math.max(1, Math.min(15, Number(e.target.value) || 1))
-                          );
-                          setPeriodDayHint(null);
-                        }}
-                        className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#DFD2CB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                        ref={periodNoteInputRef}
+                        id="period-note-input"
+                        type="text"
+                        maxLength={300}
+                        value={periodNote}
+                        onChange={(e) => setPeriodNote(e.target.value)}
+                        placeholder="e.g., Mild morning cramps..."
+                        className="w-full h-8 sm:h-7 px-2.5 text-sm sm:text-xs bg-white border border-[#DFD2CB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
                       />
                     </div>
-                    <label className="flex items-center gap-1.5 py-1.5 text-xs text-[#2D2223] cursor-pointer whitespace-nowrap">
-                      <input
-                        type="checkbox"
-                        checked={periodDay === 1}
-                        onChange={(e) => {
-                          setPeriodDay(e.target.checked ? 1 : 2);
-                          setPeriodDayHint(null);
-                        }}
-                        className="h-3.5 w-3.5 rounded border-[#DFD2CB] text-[#8C3B56] focus:ring-[#8C3B56]"
-                      />
-                      <span>Day 1 start</span>
-                    </label>
                   </div>
-
-                  {/* Simple note */}
-                  <div className="lg:col-span-5 space-y-1">
-                    <label
-                      htmlFor="period-note-input"
-                      className="block text-[11px] font-medium text-[#685859]"
-                    >
-                      Note (optional) · Syncs to All Records → Menstrual
-                    </label>
-                    <input
-                      ref={periodNoteInputRef}
-                      id="period-note-input"
-                      type="text"
-                      maxLength={300}
-                      value={periodNote}
-                      onChange={(e) => setPeriodNote(e.target.value)}
-                      placeholder="e.g., Mild morning cramps, heating pad helped..."
-                      className="w-full px-3 py-1.5 text-xs bg-white border border-[#DFD2CB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
-                    />
-                  </div>
+                  {periodDayHint && (
+                    <p className="text-[11px] text-[#8C3B56] font-mono tabular-nums">
+                      {periodDayHint}
+                    </p>
+                  )}
                 </div>
-                {periodDayHint && (
-                  <p className="text-[11px] text-[#8C3B56] font-mono tabular-nums">
-                    {periodDayHint}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+              )}
+            </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5">
-                <label
-                  htmlFor="daily-date-input"
-                  className="text-xs font-medium text-[#685859]"
-                >
-                  Date
-                </label>
+            {/* Compact Date + Optional Details Toggle + Submit */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <input
                   id="daily-date-input"
+                  aria-label="Daily record date"
                   type="date"
                   value={dailyDate}
                   onChange={(e) => handleChangeDailyDate(e.target.value)}
-                  className="px-2.5 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#DFD2CB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                  className="h-9 px-2.5 text-xs font-mono tabular-nums bg-white border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowExtraDailyDetails((prev) => !prev)}
+                  className="inline-flex items-center gap-1 h-9 px-2.5 text-xs font-medium text-[#685859] hover:text-[#2D2223] bg-white border border-[#E7DDD7] rounded-lg whitespace-nowrap"
+                >
+                  <span>
+                    {showExtraDailyDetails
+                      ? 'Less details'
+                      : `Energy, sleep & tags${dailySymptoms.length > 0 ? ` (${dailySymptoms.length})` : ''}`}
+                  </span>
+                  {showExtraDailyDetails ? (
+                    <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                  )}
+                </button>
               </div>
 
-              <div className="flex items-center gap-1.5">
-                <label
-                  htmlFor="daily-energy-input"
-                  className="text-xs font-medium text-[#685859]"
-                >
-                  Energy
-                </label>
-                <select
-                  id="daily-energy-input"
-                  value={dailyEnergy}
-                  onChange={(e) => setDailyEnergy(Number(e.target.value))}
-                  className="px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#DFD2CB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
-                >
-                  <option value={1}>1/5</option>
-                  <option value={2}>2/5</option>
-                  <option value={3}>3/5</option>
-                  <option value={4}>4/5</option>
-                  <option value={5}>5/5</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <label
-                  htmlFor="daily-sleep-input"
-                  className="text-xs font-medium text-[#685859]"
-                >
-                  Sleep (h)
-                </label>
-                <input
-                  id="daily-sleep-input"
-                  type="number"
-                  step="0.5"
-                  min={0}
-                  max={16}
-                  value={dailySleep}
-                  onChange={(e) => setDailySleep(e.target.value)}
-                  className="w-16 px-2 py-1.5 text-xs font-mono tabular-nums bg-white border border-[#DFD2CB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {QUICK_DISCOMFORT_TAGS.map((tag) => {
-                  const active = dailySymptoms.includes(tag);
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() => toggleQuickTag(tag)}
-                      className={`px-2 py-1 text-[11px] font-medium rounded-md border transition-colors whitespace-nowrap ${
-                        active
-                          ? 'bg-[#8C3B56] text-white border-[#8C3B56]'
-                          : 'bg-white text-[#685859] border-[#DFD2CB] hover:text-[#2D2223]'
-                      }`}
-                    >
-                      {tag}
-                    </button>
-                  );
-                })}
-              </div>
+              <button
+                type="submit"
+                disabled={!canSaveDailyRecord}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 h-10 sm:h-9 text-xs font-medium text-white bg-[#8C3B56] rounded-lg hover:bg-[#742E45] disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>
+                  {editingDailyId
+                    ? 'Save Changes'
+                    : isOnPeriod
+                      ? 'Save Daily + Period'
+                      : 'Save Record'}
+                </span>
+              </button>
             </div>
 
-            <button
-              type="submit"
-              disabled={!canSaveDailyRecord}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#8C3B56] rounded-lg hover:bg-[#742E45] disabled:opacity-45 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>
-                {editingDailyId
-                  ? 'Save Changes'
-                  : isOnPeriod
-                    ? 'Save Daily + Period'
-                    : 'Save Daily Record'}
-              </span>
-            </button>
-          </div>
-        </form>
+            {showExtraDailyDetails && (
+              <div className="pt-2.5 border-t border-[#E7DDD7] flex flex-wrap items-center gap-2.5">
+                <div className="flex items-center gap-1.5">
+                  <label
+                    htmlFor="daily-energy-input"
+                    className="text-xs text-[#685859]"
+                  >
+                    Energy
+                  </label>
+                  <select
+                    id="daily-energy-input"
+                    value={dailyEnergy}
+                    onChange={(e) => setDailyEnergy(Number(e.target.value))}
+                    className="h-8 px-2 text-xs font-mono tabular-nums bg-white border border-[#DFD2CB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                  >
+                    <option value={1}>1/5</option>
+                    <option value={2}>2/5</option>
+                    <option value={3}>3/5</option>
+                    <option value={4}>4/5</option>
+                    <option value={5}>5/5</option>
+                  </select>
+                </div>
 
-        {/* 4 Split Daily Record Sub-Sections */}
+                <div className="flex items-center gap-1.5">
+                  <label
+                    htmlFor="daily-sleep-input"
+                    className="text-xs text-[#685859]"
+                  >
+                    Sleep (h)
+                  </label>
+                  <input
+                    id="daily-sleep-input"
+                    type="number"
+                    step="0.5"
+                    min={0}
+                    max={16}
+                    value={dailySleep}
+                    onChange={(e) => setDailySleep(e.target.value)}
+                    className="w-16 h-8 px-2 text-xs font-mono tabular-nums bg-white border border-[#DFD2CB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {QUICK_DISCOMFORT_TAGS.map((tag) => {
+                    const active = dailySymptoms.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => toggleQuickTag(tag)}
+                        className={`px-2 py-1 text-[11px] font-medium rounded-md border transition-colors whitespace-nowrap ${
+                          active
+                            ? 'bg-[#8C3B56] text-white border-[#8C3B56]'
+                            : 'bg-white text-[#685859] border-[#DFD2CB] hover:text-[#2D2223]'
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </form>
+        )}
+
+        {/* 4 Split Daily Record Sub-Sections (compact preview of 3 when showing All 4) */}
         <div
-          className={`grid gap-4 ${
+          className={`grid gap-3 ${
             subSectionFilter === 'all'
               ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-4'
               : 'grid-cols-1'
           }`}
         >
           {/* Sub-section 1: Food Record */}
-          {(subSectionFilter === 'all' || subSectionFilter === 'food') && (
-            <div className="border border-[#E7DDD7] rounded-xl bg-[#FBF8F6] p-4 space-y-3">
-              <div className="flex items-center justify-between border-b border-[#E7DDD7] pb-2.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Utensils
-                    className="w-4 h-4 text-[#8C3B56] shrink-0"
-                    aria-hidden="true"
-                  />
-                  <h3 className="font-display text-sm font-semibold text-[#2D2223] truncate">
-                    1. Food Record
-                  </h3>
+          {(subSectionFilter === 'all' || subSectionFilter === 'food') && (() => {
+            const isExpanded =
+              subSectionFilter === 'food' || Boolean(expandedDailyLists.food);
+            const visibleItems = isExpanded
+              ? foodRecords
+              : foodRecords.slice(0, 3);
+            return (
+              <div className="border border-[#E7DDD7] rounded-xl bg-[#FBF8F6] p-3 space-y-2">
+                <div className="flex items-center justify-between border-b border-[#E7DDD7] pb-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Utensils
+                      className="w-3.5 h-3.5 text-[#8C3B56] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <h3 className="font-display text-xs sm:text-sm font-semibold text-[#2D2223] truncate">
+                      1. Food
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-mono tabular-nums text-[#8A797A] shrink-0">
+                    {foodRecords.length}
+                  </span>
                 </div>
-                <span className="text-xs font-mono tabular-nums text-[#685859] shrink-0">
-                  {foodRecords.length} logs
-                </span>
+                {foodRecords.length === 0 ? (
+                  <p className="text-xs text-[#8A797A] py-1">No food logs yet.</p>
+                ) : (
+                  <>
+                    <ul className="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                      {visibleItems.map((item) => (
+                        <li
+                          key={`food-${item.id}`}
+                          className="p-2.5 rounded-lg border bg-white border-[#E7DDD7] text-xs space-y-0.5"
+                        >
+                          <div className="flex items-center justify-between font-mono tabular-nums text-[10px] sm:text-[11px] text-[#8A797A]">
+                            <span>
+                              {item.date.slice(5)} · CD {item.cycleDay ?? '—'}
+                              {item.mood
+                                ? ` ${getMoodOption(item.mood).emoji}`
+                                : ''}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {(item.category === 'daily_state' ||
+                                item.category === 'menstrual') && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartInlineEdit(item)}
+                                  aria-label={`Edit record from ${item.date}`}
+                                  className="p-1 text-[#8A797A] hover:text-[#2D2223]"
+                                >
+                                  <Pencil className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              )}
+                              {item.category === 'daily_state' && (
+                                <button
+                                  type="button"
+                                  onClick={() => onDeleteEntry(item.id)}
+                                  aria-label={`Delete daily record from ${item.date}`}
+                                  className="p-1 text-[#8A797A] hover:text-[#9E2A4B]"
+                                >
+                                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                          <p className="text-[#2D2223] leading-snug line-clamp-2">
+                            {item.foodRecord}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                    {subSectionFilter === 'all' && foodRecords.length > 3 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedDailyLists((p) => ({
+                            ...p,
+                            food: !p.food,
+                          }))
+                        }
+                        className="w-full text-center text-[11px] font-medium text-[#8C3B56] hover:underline py-0.5"
+                      >
+                        {isExpanded
+                          ? 'Show less'
+                          : `Show all ${foodRecords.length}`}
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
-              {foodRecords.length === 0 ? (
-                <p className="text-xs text-[#685859] py-2">
-                  No food logs recorded for this period yet.
-                </p>
-              ) : (
-                <ul className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-                  {foodRecords.map((item) => (
-                    <li
-                      key={`food-${item.id}`}
-                      className="p-3 rounded-lg border bg-white border-[#E7DDD7] text-xs space-y-1"
-                    >
-                      <div className="flex items-center justify-between font-mono tabular-nums text-[11px] text-[#8A797A]">
-                        <span>
-                          {item.date} · CD {item.cycleDay ?? '—'}
-                          {item.mood
-                            ? ` ${getMoodOption(item.mood).emoji}`
-                            : ''}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          {(item.category === 'daily_state' ||
-                            item.category === 'menstrual') && (
-                            <button
-                              type="button"
-                              onClick={() => handleStartInlineEdit(item)}
-                              aria-label={`Edit record from ${item.date}`}
-                              className="text-[#8A797A] hover:text-[#2D2223]"
-                            >
-                              <Pencil className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                          )}
-                          {item.category === 'daily_state' && (
-                            <button
-                              type="button"
-                              onClick={() => onDeleteEntry(item.id)}
-                              aria-label={`Delete daily record from ${item.date}`}
-                              className="text-[#8A797A] hover:text-[#9E2A4B]"
-                            >
-                              <Trash2 className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      <p className="text-[#2D2223] leading-relaxed">
-                        {item.foodRecord}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+            );
+          })()}
 
           {/* Sub-section 2: Exercise Record */}
-          {(subSectionFilter === 'all' || subSectionFilter === 'exercise') && (
-            <div className="border border-[#E7DDD7] rounded-xl bg-[#FBF8F6] p-4 space-y-3">
-              <div className="flex items-center justify-between border-b border-[#E7DDD7] pb-2.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Activity
-                    className="w-4 h-4 text-[#356859] shrink-0"
-                    aria-hidden="true"
-                  />
-                  <h3 className="font-display text-sm font-semibold text-[#2D2223] truncate">
-                    2. Exercise Record
-                  </h3>
+          {(subSectionFilter === 'all' || subSectionFilter === 'exercise') && (() => {
+            const isExpanded =
+              subSectionFilter === 'exercise' ||
+              Boolean(expandedDailyLists.exercise);
+            const visibleItems = isExpanded
+              ? exerciseRecords
+              : exerciseRecords.slice(0, 3);
+            return (
+              <div className="border border-[#E7DDD7] rounded-xl bg-[#FBF8F6] p-3 space-y-2">
+                <div className="flex items-center justify-between border-b border-[#E7DDD7] pb-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Activity
+                      className="w-3.5 h-3.5 text-[#356859] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <h3 className="font-display text-xs sm:text-sm font-semibold text-[#2D2223] truncate">
+                      2. Exercise
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-mono tabular-nums text-[#8A797A] shrink-0">
+                    {exerciseRecords.length}
+                  </span>
                 </div>
-                <span className="text-xs font-mono tabular-nums text-[#685859] shrink-0">
-                  {exerciseRecords.length} logs
-                </span>
+                {exerciseRecords.length === 0 ? (
+                  <p className="text-xs text-[#8A797A] py-1">
+                    No exercise logs yet.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                      {visibleItems.map((item) => (
+                        <li
+                          key={`ex-${item.id}`}
+                          className="p-2.5 rounded-lg border bg-white border-[#E7DDD7] text-xs space-y-0.5"
+                        >
+                          <div className="flex items-center justify-between font-mono tabular-nums text-[10px] sm:text-[11px] text-[#8A797A]">
+                            <span>
+                              {item.date.slice(5)} · E{item.energy ?? '—'}/5
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {(item.category === 'daily_state' ||
+                                item.category === 'menstrual') && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartInlineEdit(item)}
+                                  aria-label={`Edit record from ${item.date}`}
+                                  className="p-1 text-[#8A797A] hover:text-[#2D2223]"
+                                >
+                                  <Pencil className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              )}
+                              {item.category === 'daily_state' && (
+                                <button
+                                  type="button"
+                                  onClick={() => onDeleteEntry(item.id)}
+                                  aria-label={`Delete daily record from ${item.date}`}
+                                  className="p-1 text-[#8A797A] hover:text-[#9E2A4B]"
+                                >
+                                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                          <p className="text-[#2D2223] leading-snug line-clamp-2">
+                            {item.exerciseRecord}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                    {subSectionFilter === 'all' &&
+                      exerciseRecords.length > 3 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedDailyLists((p) => ({
+                              ...p,
+                              exercise: !p.exercise,
+                            }))
+                          }
+                          className="w-full text-center text-[11px] font-medium text-[#356859] hover:underline py-0.5"
+                        >
+                          {isExpanded
+                            ? 'Show less'
+                            : `Show all ${exerciseRecords.length}`}
+                        </button>
+                      )}
+                  </>
+                )}
               </div>
-              {exerciseRecords.length === 0 ? (
-                <p className="text-xs text-[#685859] py-2">
-                  No exercise logs recorded for this period yet.
-                </p>
-              ) : (
-                <ul className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-                  {exerciseRecords.map((item) => (
-                    <li
-                      key={`ex-${item.id}`}
-                      className="p-3 rounded-lg border bg-white border-[#E7DDD7] text-xs space-y-1"
-                    >
-                      <div className="flex items-center justify-between font-mono tabular-nums text-[11px] text-[#8A797A]">
-                        <span>
-                          {item.date} · E{item.energy ?? '—'}/5
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          {(item.category === 'daily_state' ||
-                            item.category === 'menstrual') && (
-                            <button
-                              type="button"
-                              onClick={() => handleStartInlineEdit(item)}
-                              aria-label={`Edit record from ${item.date}`}
-                              className="text-[#8A797A] hover:text-[#2D2223]"
-                            >
-                              <Pencil className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                          )}
-                          {item.category === 'daily_state' && (
-                            <button
-                              type="button"
-                              onClick={() => onDeleteEntry(item.id)}
-                              aria-label={`Delete daily record from ${item.date}`}
-                              className="text-[#8A797A] hover:text-[#9E2A4B]"
-                            >
-                              <Trash2 className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      <p className="text-[#2D2223] leading-relaxed">
-                        {item.exerciseRecord}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+            );
+          })()}
 
           {/* Sub-section 3: Physical Discomfort Symptoms */}
-          {(subSectionFilter === 'all' ||
-            subSectionFilter === 'discomfort') && (
-            <div className="border border-[#E7DDD7] rounded-xl bg-[#FBF8F6] p-4 space-y-3">
-              <div className="flex items-center justify-between border-b border-[#E7DDD7] pb-2.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <AlertCircle
-                    className="w-4 h-4 text-[#925814] shrink-0"
-                    aria-hidden="true"
-                  />
-                  <h3 className="font-display text-sm font-semibold text-[#2D2223] truncate">
-                    3. Discomfort
-                  </h3>
+          {(subSectionFilter === 'all' || subSectionFilter === 'discomfort') && (() => {
+            const isExpanded =
+              subSectionFilter === 'discomfort' ||
+              Boolean(expandedDailyLists.discomfort);
+            const visibleItems = isExpanded
+              ? discomfortRecords
+              : discomfortRecords.slice(0, 3);
+            return (
+              <div className="border border-[#E7DDD7] rounded-xl bg-[#FBF8F6] p-3 space-y-2">
+                <div className="flex items-center justify-between border-b border-[#E7DDD7] pb-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <AlertCircle
+                      className="w-3.5 h-3.5 text-[#925814] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <h3 className="font-display text-xs sm:text-sm font-semibold text-[#2D2223] truncate">
+                      3. Discomfort
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-mono tabular-nums text-[#8A797A] shrink-0">
+                    {discomfortRecords.length}
+                  </span>
                 </div>
-                <span className="text-xs font-mono tabular-nums text-[#685859] shrink-0">
-                  {discomfortRecords.length} logs
-                </span>
+                {discomfortRecords.length === 0 ? (
+                  <p className="text-xs text-[#8A797A] py-1">
+                    No discomfort logged.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                      {visibleItems.map((item) => (
+                        <li
+                          key={`sym-${item.id}`}
+                          className="p-2.5 rounded-lg border bg-white border-[#E7DDD7] text-xs space-y-0.5"
+                        >
+                          <div className="flex items-center justify-between font-mono tabular-nums text-[10px] sm:text-[11px] text-[#8A797A]">
+                            <span>
+                              {item.date.slice(5)} · CD {item.cycleDay ?? '—'}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {(item.category === 'daily_state' ||
+                                item.category === 'menstrual') && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartInlineEdit(item)}
+                                  aria-label={`Edit record from ${item.date}`}
+                                  className="p-1 text-[#8A797A] hover:text-[#2D2223]"
+                                >
+                                  <Pencil className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              )}
+                              {item.category === 'daily_state' && (
+                                <button
+                                  type="button"
+                                  onClick={() => onDeleteEntry(item.id)}
+                                  aria-label={`Delete daily record from ${item.date}`}
+                                  className="p-1 text-[#8A797A] hover:text-[#9E2A4B]"
+                                >
+                                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                          {item.symptoms.length > 0 && (
+                            <p className="font-semibold text-[#8C3B56] truncate">
+                              {item.symptoms.join(' · ')}
+                            </p>
+                          )}
+                          {item.discomfortNotes && (
+                            <p className="text-[#2D2223] leading-snug line-clamp-2">
+                              {item.discomfortNotes}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    {subSectionFilter === 'all' &&
+                      discomfortRecords.length > 3 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedDailyLists((p) => ({
+                              ...p,
+                              discomfort: !p.discomfort,
+                            }))
+                          }
+                          className="w-full text-center text-[11px] font-medium text-[#925814] hover:underline py-0.5"
+                        >
+                          {isExpanded
+                            ? 'Show less'
+                            : `Show all ${discomfortRecords.length}`}
+                        </button>
+                      )}
+                  </>
+                )}
               </div>
-              {discomfortRecords.length === 0 ? (
-                <p className="text-xs text-[#685859] py-2">
-                  No physical discomfort symptoms recorded for this period.
-                </p>
-              ) : (
-                <ul className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-                  {discomfortRecords.map((item) => (
-                    <li
-                      key={`sym-${item.id}`}
-                      className="p-3 rounded-lg border bg-white border-[#E7DDD7] text-xs space-y-1"
-                    >
-                      <div className="flex items-center justify-between font-mono tabular-nums text-[11px] text-[#8A797A]">
-                        <span>
-                          {item.date} · CD {item.cycleDay ?? '—'}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          {(item.category === 'daily_state' ||
-                            item.category === 'menstrual') && (
-                            <button
-                              type="button"
-                              onClick={() => handleStartInlineEdit(item)}
-                              aria-label={`Edit record from ${item.date}`}
-                              className="text-[#8A797A] hover:text-[#2D2223]"
-                            >
-                              <Pencil className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                          )}
-                          {item.category === 'daily_state' && (
-                            <button
-                              type="button"
-                              onClick={() => onDeleteEntry(item.id)}
-                              aria-label={`Delete daily record from ${item.date}`}
-                              className="text-[#8A797A] hover:text-[#9E2A4B]"
-                            >
-                              <Trash2 className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      {item.symptoms.length > 0 && (
-                        <p className="font-semibold text-[#8C3B56]">
-                          {item.symptoms.join(' · ')}
-                        </p>
-                      )}
-                      {item.discomfortNotes && (
-                        <p className="text-[#2D2223] leading-relaxed">
-                          {item.discomfortNotes}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+            );
+          })()}
 
-          {/* Sub-section 4: Menstrual Period Record (Data source for All Records → Menstrual) */}
-          {(subSectionFilter === 'all' ||
-            subSectionFilter === 'menstrual') && (
-            <div className="border border-[#E9CFD7] rounded-xl bg-[#FDF4F6]/60 p-4 space-y-3">
-              <div className="flex items-center justify-between border-b border-[#E9CFD7] pb-2.5">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Droplets
-                    className="w-4 h-4 text-[#8C3B56] shrink-0"
-                    aria-hidden="true"
-                  />
-                  <h3 className="font-display text-sm font-semibold text-[#2D2223] truncate">
-                    4. Menstrual Period
-                  </h3>
+          {/* Sub-section 4: Menstrual Period Record */}
+          {(subSectionFilter === 'all' || subSectionFilter === 'menstrual') && (() => {
+            const isExpanded =
+              subSectionFilter === 'menstrual' ||
+              Boolean(expandedDailyLists.menstrual);
+            const visibleItems = isExpanded
+              ? menstrualRecords
+              : menstrualRecords.slice(0, 3);
+            return (
+              <div className="border border-[#E9CFD7] rounded-xl bg-[#FDF4F6]/60 p-3 space-y-2">
+                <div className="flex items-center justify-between border-b border-[#E9CFD7] pb-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Droplets
+                      className="w-3.5 h-3.5 text-[#8C3B56] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <h3 className="font-display text-xs sm:text-sm font-semibold text-[#2D2223] truncate">
+                      4. Period
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleOpenPeriodQuickLog}
+                      className="text-[11px] font-medium text-[#8C3B56] hover:underline whitespace-nowrap"
+                    >
+                      + Log
+                    </button>
+                    <span className="text-[11px] font-mono tabular-nums text-[#8C3B56]">
+                      {menstrualRecords.length}
+                    </span>
+                  </div>
                 </div>
-                <span className="text-xs font-mono tabular-nums text-[#8C3B56] shrink-0">
-                  {menstrualRecords.length} logs
-                </span>
-              </div>
 
-              <div className="flex items-center justify-between gap-2 text-[11px] text-[#685859]">
-                <span className="font-mono tabular-nums truncate">
-                  {estimatedNextStartDate
-                    ? `Est. next ~${estimatedNextStartDate.slice(5)}`
-                    : 'Syncs to All Records'}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleOpenPeriodQuickLog}
-                  className="font-medium text-[#8C3B56] hover:underline whitespace-nowrap shrink-0"
-                >
-                  + Log period
-                </button>
-              </div>
+                {estimatedNextStartDate && (
+                  <p className="text-[10px] font-mono tabular-nums text-[#8A797A]">
+                    Est. next ~{estimatedNextStartDate.slice(5)} · Syncs below
+                  </p>
+                )}
 
-              {menstrualRecords.length === 0 ? (
-                <p className="text-xs text-[#685859] py-2">
-                  No period days logged here yet. Leave blank when not menstruating.
-                </p>
-              ) : (
-                <ul className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-                  {menstrualRecords.map((item) => (
-                    <li
-                      key={`men-${item.id}`}
-                      className="p-3 rounded-lg border bg-white border-[#E9CFD7] text-xs space-y-1"
-                    >
-                      <div className="flex items-center justify-between font-mono tabular-nums text-[11px] text-[#8A797A]">
-                        <span>
-                          {item.date} · D{item.cycleDay ?? '—'}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <span className={flowTextColor(item.flowLevel)}>
-                            {item.flowLevel ?? 'Logged'}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleStartInlineEdit(item)}
-                            aria-label={`Edit menstrual log from ${item.date}`}
-                            className="text-[#8A797A] hover:text-[#2D2223]"
-                          >
-                            <Pencil className="w-3 h-3" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDeleteEntry(item.id)}
-                            aria-label={`Delete menstrual log from ${item.date}`}
-                            className="text-[#8A797A] hover:text-[#9E2A4B]"
-                          >
-                            <Trash2 className="w-3 h-3" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                      {item.cycleDay === 1 && (
-                        <p className="text-[11px] font-medium text-[#8C3B56]">
-                          Cycle onset (Day 1)
-                        </p>
+                {menstrualRecords.length === 0 ? (
+                  <p className="text-xs text-[#685859] py-1">
+                    Leave blank when not on your period.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                      {visibleItems.map((item) => (
+                        <li
+                          key={`men-${item.id}`}
+                          className="p-2.5 rounded-lg border bg-white border-[#E9CFD7] text-xs space-y-0.5"
+                        >
+                          <div className="flex items-center justify-between font-mono tabular-nums text-[10px] sm:text-[11px] text-[#8A797A]">
+                            <span>
+                              {item.date.slice(5)} · D{item.cycleDay ?? '—'}
+                              {item.cycleDay === 1 ? ' (Start)' : ''}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              <span className={flowTextColor(item.flowLevel)}>
+                                {item.flowLevel ?? 'Logged'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleStartInlineEdit(item)}
+                                aria-label={`Edit menstrual log from ${item.date}`}
+                                className="p-1 text-[#8A797A] hover:text-[#2D2223]"
+                              >
+                                <Pencil className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onDeleteEntry(item.id)}
+                                aria-label={`Delete menstrual log from ${item.date}`}
+                                className="p-1 text-[#8A797A] hover:text-[#9E2A4B]"
+                              >
+                                <Trash2 className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                          <p className="text-[#2D2223] leading-snug line-clamp-2">
+                            {item.periodNotes || item.summary}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                    {subSectionFilter === 'all' &&
+                      menstrualRecords.length > 3 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedDailyLists((p) => ({
+                              ...p,
+                              menstrual: !p.menstrual,
+                            }))
+                          }
+                          className="w-full text-center text-[11px] font-medium text-[#8C3B56] hover:underline py-0.5"
+                        >
+                          {isExpanded
+                            ? 'Show less'
+                            : `Show all ${menstrualRecords.length}`}
+                        </button>
                       )}
-                      <p className="text-[#2D2223] leading-relaxed">
-                        {item.periodNotes || item.summary}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+                  </>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </section>
 
-      {/* All Records Module (Menstrual sourced from Monthly Daily Records, Checkups & Labs, Medical Records) */}
+      {/* All Records Module */}
       <section
         aria-label="All Clinical & Cycle Records"
         className="bg-white border border-[#E7DDD7] rounded-xl overflow-hidden"
       >
-        <div className="p-5 border-b border-[#E7DDD7] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-2">
+        <div className="p-3.5 sm:p-5 border-b border-[#E7DDD7] space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-semibold text-[#2D2223]">
-                All Records · Menstrual, Checkups &amp; Labs, and Medical Records
+                All Records
               </h2>
-              <p className="text-xs text-[#685859] mt-0.5">
-                Menstrual entries are populated automatically from section 4 of Monthly Daily Records above. Click the pencil icon to edit any entry.
+              <p className="hidden sm:block text-xs text-[#685859]">
+                Menstrual (synced from above), Checkups &amp; Labs, and Medical Records.
               </p>
             </div>
-            <div
-              role="tablist"
-              aria-label="Filter clinical records"
-              className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F4EDE9] rounded-lg"
-            >
-              {(
-                [
-                  ['all', `All Records (${clinicalRecords.length})`],
-                  ['menstrual', `Menstrual (${menstrualClinicalCount})`],
-                  ['checkup_lab', 'Checkups & Labs'],
-                  ['medical_record', 'Medical Records'],
-                ] as Array<[FilterMode, string]>
-              ).map(([key, label]) => (
+
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button
+                type="button"
+                onClick={() => downloadRecordsCSV(entries, userProfile)}
+                disabled={entries.length === 0}
+                className="inline-flex items-center gap-1 px-2.5 h-8 text-xs font-medium text-[#2D2223] bg-white border border-[#DFD2CB] rounded-lg hover:bg-[#FBF8F6] disabled:opacity-45 whitespace-nowrap shrink-0"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>CSV</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenLogModal}
+                className="px-2.5 h-8 text-xs font-medium text-[#8C3B56] bg-[#FDF4F6] border border-[#E9CFD7] rounded-lg hover:bg-[#F8E6EB] whitespace-nowrap shrink-0"
+              >
+                + Lab / Med
+              </button>
+              {entries.length > 0 && (
                 <button
-                  key={key}
                   type="button"
-                  role="tab"
-                  aria-selected={filter === key}
-                  onClick={() => setFilter(key)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                    filter === key
-                      ? 'bg-white text-[#2D2223] shadow-xs'
-                      : 'text-[#685859] hover:text-[#2D2223]'
-                  }`}
+                  onClick={onClearAll}
+                  className="px-2 h-8 text-xs font-medium text-[#8A797A] hover:text-[#9E2A4B] rounded-lg whitespace-nowrap shrink-0"
                 >
-                  {label}
+                  Clear
                 </button>
-              ))}
+              )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 sm:w-56">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div className="overflow-x-auto no-scrollbar -mx-0.5 px-0.5">
+              <div
+                role="tablist"
+                aria-label="Filter clinical records"
+                className="inline-flex items-center gap-0.5 p-1 bg-[#F4EDE9] rounded-lg"
+              >
+                {(
+                  [
+                    ['all', `All (${clinicalRecords.length})`],
+                    ['menstrual', `Menstrual (${menstrualClinicalCount})`],
+                    ['checkup_lab', 'Labs'],
+                    ['medical_record', 'Medical'],
+                  ] as Array<[FilterMode, string]>
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === key}
+                    onClick={() => {
+                      setFilter(key);
+                      setShowAllClinical(false);
+                    }}
+                    className={`px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      filter === key
+                        ? 'bg-white text-[#2D2223] shadow-xs'
+                        : 'text-[#685859] hover:text-[#2D2223]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative md:w-56">
               <Search
-                className="w-4 h-4 text-[#8A797A] absolute left-3 top-1/2 -translate-y-1/2"
+                className="w-3.5 h-3.5 text-[#8A797A] absolute left-2.5 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
                 type="search"
-                placeholder="Search diagnosis, meds, labs..."
+                placeholder="Search labs, diagnosis, meds..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-sm bg-[#FBF8F6] border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
+                className="w-full h-9 pl-8 pr-3 text-sm sm:text-xs bg-[#FBF8F6] border border-[#DFD2CB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8C3B56]"
               />
             </div>
-            <button
-              type="button"
-              onClick={() => downloadRecordsCSV(entries, userProfile)}
-              disabled={entries.length === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#2D2223] bg-white border border-[#DFD2CB] rounded-lg hover:bg-[#FBF8F6] disabled:opacity-45 whitespace-nowrap shrink-0"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Export CSV</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenLogModal}
-              className="px-3 py-1.5 text-xs font-medium text-[#8C3B56] bg-[#FDF4F6] border border-[#E9CFD7] rounded-lg hover:bg-[#F8E6EB] whitespace-nowrap shrink-0"
-            >
-              + Medical / Lab
-            </button>
-            {entries.length > 0 && (
-              <button
-                type="button"
-                onClick={onClearAll}
-                className="px-2.5 py-1.5 text-xs font-medium text-[#685859] hover:text-[#9E2A4B] hover:bg-[#FDF4F6] rounded-lg whitespace-nowrap"
-              >
-                Clear All
-              </button>
-            )}
           </div>
         </div>
 
         {filteredClinicalRecords.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
+          <div className="p-8 text-center space-y-2.5">
             <FileText
-              className="w-8 h-8 text-[#8A797A] mx-auto"
+              className="w-7 h-7 text-[#8A797A] mx-auto"
               aria-hidden="true"
             />
-            <h3 className="font-display text-base font-semibold text-[#2D2223]">
-              No records match this filter
+            <h3 className="font-display text-sm font-semibold text-[#2D2223]">
+              No matching records
             </h3>
-            <p className="text-sm text-[#685859] max-w-md mx-auto">
-              Log a menstrual day in Monthly Daily Records above, add a checkup lab or medical record, or restore the 3-month sample dataset.
+            <p className="text-xs text-[#685859] max-w-sm mx-auto">
+              Log a period day above, add a lab or medical record, or restore sample data.
             </p>
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
               {filter === 'menstrual' ? (
                 <button
                   type="button"
                   onClick={handleOpenPeriodQuickLog}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#8C3B56] rounded-lg hover:bg-[#742E45]"
+                  className="px-3.5 py-2 text-xs font-medium text-white bg-[#8C3B56] rounded-lg hover:bg-[#742E45]"
                 >
-                  Log Menstrual Day Above
+                  Log Period Above
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={onOpenLogModal}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#8C3B56] rounded-lg hover:bg-[#742E45]"
+                  className="px-3.5 py-2 text-xs font-medium text-white bg-[#8C3B56] rounded-lg hover:bg-[#742E45]"
                 >
-                  Add Medical / Lab Record
+                  Add Medical / Lab
                 </button>
               )}
               <button
                 type="button"
                 onClick={onResetSample}
-                className="px-4 py-2 text-sm font-medium text-[#2D2223] border border-[#DFD2CB] rounded-lg hover:bg-[#FBF8F6]"
+                className="px-3.5 py-2 text-xs font-medium text-[#2D2223] border border-[#DFD2CB] rounded-lg hover:bg-[#FBF8F6]"
               >
-                Load 3-Month Sample
+                Load Sample
               </button>
             </div>
           </div>
         ) : (
-          <div className="divide-y divide-[#E7DDD7]">
-            {filteredClinicalRecords.map((entry) => {
-              const entryMood = entry.mood ? getMoodOption(entry.mood) : null;
-              return (
-                <article
-                  key={entry.id}
-                  className="p-5 hover:bg-[#FBF8F6] transition-colors"
-                >
-                  <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                    <div className="space-y-2 min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#8A797A]">
-                        <span className="font-mono tabular-nums font-medium text-[#2D2223]">
-                          {entry.date}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono">{entry.id}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-[#8C3B56] font-medium">
-                          {CATEGORY_LABELS[entry.category]}
-                        </span>
-                        {entry.cycleDay && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-mono tabular-nums">
-                              Cycle Day {entry.cycleDay} (
-                              {entry.cyclePhase ?? 'Unmapped'})
-                            </span>
-                          </>
+          <>
+            <div className="divide-y divide-[#E7DDD7]">
+              {(showAllClinical
+                ? filteredClinicalRecords
+                : filteredClinicalRecords.slice(0, 6)
+              ).map((entry) => {
+                const entryMood = entry.mood ? getMoodOption(entry.mood) : null;
+                return (
+                  <article
+                    key={entry.id}
+                    className="p-3.5 sm:p-4 hover:bg-[#FBF8F6] transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-[#8A797A]">
+                          <span className="font-mono tabular-nums font-medium text-[#2D2223]">
+                            {entry.date}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-[#8C3B56] font-medium">
+                            {CATEGORY_LABELS[entry.category]}
+                          </span>
+                          {entry.cycleDay && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono tabular-nums">
+                                CD {entry.cycleDay}
+                              </span>
+                            </>
+                          )}
+                          {entry.flowLevel && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className={flowTextColor(entry.flowLevel)}>
+                                {entry.flowLevel}
+                              </span>
+                            </>
+                          )}
+                          {entryMood && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {entryMood.emoji} {entryMood.label}
+                              </span>
+                            </>
+                          )}
+                          <span className="hidden sm:inline" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="hidden sm:inline font-mono">
+                            {entry.id}
+                          </span>
+                          <span className="hidden md:inline" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="hidden md:inline">{entry.source}</span>
+                          {entry.missingDataStatus !== 'complete' && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="text-[#925814] font-medium">
+                                {MISSING_STATUS_TEXT[entry.missingDataStatus]}
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        <h3 className="font-display text-sm sm:text-base font-semibold text-[#2D2223] leading-snug">
+                          {entry.title}
+                        </h3>
+
+                        <p className="text-xs sm:text-sm text-[#685859] leading-relaxed max-w-3xl">
+                          {entry.summary}
+                        </p>
+
+                        {/* Medical Record Structured Details: compact inline strip */}
+                        {(entry.category === 'medical_record' ||
+                          entry.diagnosisRecord ||
+                          entry.medicationRecord) && (
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-2 pt-1.5 text-xs">
+                            <div className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-lg px-2.5 py-2">
+                              <span className="font-semibold text-[#925814]">
+                                Symptoms:{' '}
+                              </span>
+                              <span className="text-[#2D2223]">
+                                {entry.symptoms.length > 0
+                                  ? entry.symptoms.join(' · ')
+                                  : 'None'}
+                                {entry.discomfortNotes
+                                  ? ` — ${entry.discomfortNotes}`
+                                  : ''}
+                              </span>
+                            </div>
+
+                            <div className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-lg px-2.5 py-2">
+                              <span className="font-semibold text-[#8C3B56]">
+                                Diagnosis:{' '}
+                              </span>
+                              <span className="text-[#2D2223]">
+                                {entry.diagnosisRecord || 'None recorded'}
+                              </span>
+                            </div>
+
+                            <div className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-lg px-2.5 py-2">
+                              <span className="font-semibold text-[#356859]">
+                                Medication:{' '}
+                              </span>
+                              <span className="text-[#2D2223]">
+                                {entry.medicationRecord || 'None recorded'}
+                              </span>
+                            </div>
+                          </div>
                         )}
-                        {entry.flowLevel && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className={flowTextColor(entry.flowLevel)}>
-                              Flow: {entry.flowLevel}
-                            </span>
-                          </>
+
+                        {entry.category !== 'medical_record' &&
+                          (entry.symptoms.length > 0 ||
+                            entry.energy !== undefined ||
+                            entry.sleepHours !== undefined) && (
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 pt-0.5 text-[11px] sm:text-xs text-[#685859]">
+                              {entry.symptoms.length > 0 && (
+                                <span>{entry.symptoms.join(' · ')}</span>
+                              )}
+                              {entry.energy !== undefined && (
+                                <span className="font-mono tabular-nums text-[#8A797A]">
+                                  E{entry.energy}/5
+                                </span>
+                              )}
+                              {entry.sleepHours !== undefined && (
+                                <span className="font-mono tabular-nums text-[#8A797A]">
+                                  {entry.sleepHours}h sleep
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                        {entry.labMetrics && entry.labMetrics.length > 0 && (
+                          <div className="mt-2 overflow-x-auto border border-[#E7DDD7] rounded-lg max-w-xl">
+                            <table className="w-full text-left text-[11px] sm:text-xs">
+                              <thead className="bg-[#FBF8F6] text-[#685859] border-b border-[#E7DDD7]">
+                                <tr>
+                                  <th className="px-2.5 py-1.5 font-medium">
+                                    Biomarker
+                                  </th>
+                                  <th className="px-2.5 py-1.5 font-medium text-right">
+                                    Value
+                                  </th>
+                                  <th className="px-2.5 py-1.5 font-medium">
+                                    Ref
+                                  </th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-[#E7DDD7] bg-white">
+                                {entry.labMetrics.map((m, idx) => (
+                                  <tr key={idx}>
+                                    <td className="px-2.5 py-1 font-medium text-[#2D2223]">
+                                      {m.name}
+                                    </td>
+                                    <td className="px-2.5 py-1 text-right font-mono tabular-nums text-[#2D2223] whitespace-nowrap">
+                                      {m.value} {m.unit}
+                                    </td>
+                                    <td className="px-2.5 py-1 font-mono tabular-nums text-[#685859] whitespace-nowrap">
+                                      {m.referenceRange}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
                         )}
-                        {entryMood && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>
-                              Mood: {entryMood.emoji} {entryMood.label}
-                            </span>
-                          </>
-                        )}
-                        <span aria-hidden="true">·</span>
-                        <span>Source: {entry.source}</span>
-                        {entry.unitsSummary && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>Units: {entry.unitsSummary}</span>
-                          </>
-                        )}
-                        <span aria-hidden="true">·</span>
-                        <span
-                          className={
-                            entry.missingDataStatus === 'complete'
-                              ? 'text-[#356859] font-medium'
-                              : 'text-[#925814] font-medium'
-                          }
-                        >
-                          {MISSING_STATUS_TEXT[entry.missingDataStatus]}
-                        </span>
                       </div>
 
-                      <h3 className="font-display text-base font-semibold text-[#2D2223]">
-                        {entry.title}
-                      </h3>
-
-                      <p className="text-sm text-[#685859] leading-relaxed max-w-3xl">
-                        {entry.summary}
-                      </p>
-
-                      {/* Medical Record Structured Details: Symptoms, Diagnosis Records, Medication Records */}
-                      {(entry.category === 'medical_record' ||
-                        entry.diagnosisRecord ||
-                        entry.medicationRecord) && (
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1 text-xs">
-                          <div className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-lg p-3">
-                            <p className="font-semibold text-[#925814] mb-1">
-                              Symptoms
-                            </p>
-                            <p className="text-[#2D2223] leading-relaxed">
-                              {entry.symptoms.length > 0
-                                ? entry.symptoms.join(' · ')
-                                : 'None listed'}
-                              {entry.discomfortNotes
-                                ? ` — ${entry.discomfortNotes}`
-                                : ''}
-                            </p>
-                          </div>
-
-                          <div className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-lg p-3">
-                            <p className="font-semibold text-[#8C3B56] mb-1">
-                              Diagnosis Record
-                            </p>
-                            <p className="text-[#2D2223] leading-relaxed">
-                              {entry.diagnosisRecord ||
-                                'No clinical diagnosis recorded'}
-                            </p>
-                          </div>
-
-                          <div className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-lg p-3">
-                            <p className="font-semibold text-[#356859] mb-1">
-                              Medication Record
-                            </p>
-                            <p className="text-[#2D2223] leading-relaxed">
-                              {entry.medicationRecord ||
-                                'No medications recorded'}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      {entry.category !== 'medical_record' &&
-                        (entry.symptoms.length > 0 ||
-                          entry.energy !== undefined ||
-                          entry.sleepHours !== undefined) && (
-                          <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#685859]">
-                            {entry.symptoms.length > 0 && (
-                              <span>
-                                <strong className="font-medium text-[#2D2223]">
-                                  Symptoms:
-                                </strong>{' '}
-                                {entry.symptoms.join(' · ')}
-                              </span>
-                            )}
-                            {entry.energy !== undefined && (
-                              <span className="font-mono tabular-nums">
-                                Energy {entry.energy}/5
-                              </span>
-                            )}
-                            {entry.sleepHours !== undefined && (
-                              <span className="font-mono tabular-nums">
-                                Sleep {entry.sleepHours}h
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                      {entry.labMetrics && entry.labMetrics.length > 0 && (
-                        <div className="mt-3 overflow-x-auto border border-[#E7DDD7] rounded-lg max-w-2xl">
-                          <table className="w-full text-left text-xs">
-                            <thead className="bg-[#FBF8F6] text-[#685859] border-b border-[#E7DDD7]">
-                              <tr>
-                                <th className="px-3 py-2 font-medium">
-                                  Biomarker
-                                </th>
-                                <th className="px-3 py-2 font-medium text-right">
-                                  Value
-                                </th>
-                                <th className="px-3 py-2 font-medium">
-                                  Reference
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#E7DDD7] bg-white">
-                              {entry.labMetrics.map((m, idx) => (
-                                <tr key={idx}>
-                                  <td className="px-3 py-1.5 font-medium text-[#2D2223]">
-                                    {m.name}
-                                  </td>
-                                  <td className="px-3 py-1.5 text-right font-mono tabular-nums text-[#2D2223]">
-                                    {m.value} {m.unit}
-                                  </td>
-                                  <td className="px-3 py-1.5 font-mono tabular-nums text-[#685859]">
-                                    {m.referenceRange}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
+                      <div className="flex items-center gap-0.5 shrink-0 -mr-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            entry.category === 'menstrual'
+                              ? handleStartInlineEdit(entry)
+                              : onEditClinicalEntry(entry)
+                          }
+                          aria-label={`Edit ${entry.title}`}
+                          className="w-8 h-8 inline-flex items-center justify-center text-[#8A797A] hover:text-[#2D2223] hover:bg-[#F4EDE9] rounded-lg transition-colors"
+                        >
+                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteEntry(entry.id)}
+                          aria-label={`Delete ${entry.title}`}
+                          className="w-8 h-8 inline-flex items-center justify-center text-[#8A797A] hover:text-[#9E2A4B] hover:bg-[#FDF4F6] rounded-lg transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          entry.category === 'menstrual'
-                            ? handleStartInlineEdit(entry)
-                            : onEditClinicalEntry(entry)
-                        }
-                        aria-label={`Edit ${entry.title}`}
-                        className="p-2 text-[#8A797A] hover:text-[#2D2223] hover:bg-[#F4EDE9] rounded-lg transition-colors"
-                      >
-                        <Pencil className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteEntry(entry.id)}
-                        aria-label={`Delete ${entry.title}`}
-                        className="p-2 text-[#8A797A] hover:text-[#9E2A4B] hover:bg-[#FDF4F6] rounded-lg transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                  </article>
+                );
+              })}
+            </div>
+            {filteredClinicalRecords.length > 6 && (
+              <div className="border-t border-[#E7DDD7] bg-[#FBF8F6] px-4 py-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllClinical((prev) => !prev)}
+                  className="text-xs font-medium text-[#8C3B56] hover:underline py-1"
+                >
+                  {showAllClinical
+                    ? 'Show fewer records'
+                    : `Show all ${filteredClinicalRecords.length} records`}
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
 
-      {/* Lightweight Data Protection Tip, Portable Backup/Restore & Reset Sample */}
+      {/* Lightweight Data Protection Tip & Backup Strip */}
       <section
         aria-label="Data Protection Tip and Backup Controls"
-        className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-xl px-5 py-3.5 space-y-2 text-xs text-[#685859]"
+        className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-xl px-3.5 sm:px-5 py-3 space-y-1.5 text-[11px] sm:text-xs text-[#685859]"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 min-w-0">
             <Info
-              className="w-4 h-4 text-[#8C3B56] shrink-0 mt-0.5"
+              className="w-3.5 h-3.5 text-[#8C3B56] shrink-0"
               aria-hidden="true"
             />
-            <p>
-              <strong className="font-semibold text-[#2D2223]">
-                Data protection tip:
-              </strong>{' '}
-              Records are saved locally in your browser and PII is masked before any AI summary runs. Download a backup anytime to keep your history portable.
+            <p className="truncate sm:whitespace-normal">
+              Saved locally in your browser · PII is masked before AI summaries.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() =>
                 downloadBackupJSON(entries, userProfile, reminder)
               }
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2D2223] hover:text-[#8C3B56] whitespace-nowrap"
+              className="inline-flex items-center gap-1 font-medium text-[#2D2223] hover:text-[#8C3B56] whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Backup JSON</span>
+              <span>Backup</span>
             </button>
             <button
               type="button"
               onClick={() => restoreFileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2D2223] hover:text-[#8C3B56] whitespace-nowrap"
+              className="inline-flex items-center gap-1 font-medium text-[#2D2223] hover:text-[#8C3B56] whitespace-nowrap"
             >
               <Upload className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Restore</span>
@@ -2284,17 +2483,17 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             <button
               type="button"
               onClick={onResetSample}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2D2223] hover:text-[#8C3B56] underline underline-offset-4 whitespace-nowrap"
+              className="inline-flex items-center gap-1 font-medium text-[#685859] hover:text-[#8C3B56] underline underline-offset-4 whitespace-nowrap"
             >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Reset Sample</span>
+              <RotateCcw className="w-3 h-3" aria-hidden="true" />
+              <span>Reset</span>
             </button>
           </div>
         </div>
         {backupNotice && (
           <p
             role="status"
-            className={`text-xs font-medium pl-6 ${
+            className={`text-xs font-medium pl-5 ${
               backupNotice.type === 'ok' ? 'text-[#356859]' : 'text-[#8C3B56]'
             }`}
           >

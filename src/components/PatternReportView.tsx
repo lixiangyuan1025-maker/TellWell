@@ -383,54 +383,50 @@ export const PatternReportView: React.FC<PatternReportViewProps> = ({
   };
 
   return (
-    <div className="space-y-8 print-container">
-      {/* Page Header + Two-Part Switcher */}
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#E7DDD7]">
-        <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-medium text-[#8C3B56]">
-            Part 1: Free Brief Report · Part 2: Paid Detailed Report &amp; Real-Doctor Review
-          </p>
-          <h1
-            className="font-display text-3xl font-bold tracking-tight text-[#2D2223]"
-            style={{ textWrap: 'balance' }}
-          >
+    <div className="space-y-5 sm:space-y-6 print-container">
+      {/* Compact Page Header + Two-Part Switcher */}
+      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-4 border-b border-[#E7DDD7]">
+        <div className="max-w-xl space-y-0.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#2D2223]">
             Monthly Report
           </h1>
-          <p className="text-sm text-[#685859] leading-relaxed">
-            Access a free summary of your recorded metrics and daily logs anytime, or upgrade to a paid detailed report with Human-Confirmation verification and real-doctor online review.
+          <p className="text-xs sm:text-sm text-[#685859]">
+            Free instant summary or paid doctor-reviewed detailed report.
           </p>
         </div>
 
         <div
           role="tablist"
           aria-label="Monthly Report Tier Selection"
-          className="no-print inline-flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F4EDE9] rounded-xl shrink-0"
+          className="no-print grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-[#F4EDE9] rounded-xl shrink-0"
         >
           <button
             type="button"
             role="tab"
             aria-selected={sectionMode === 'brief'}
             onClick={() => setSectionMode('brief')}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-3 sm:px-4 h-9 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
               sectionMode === 'brief'
                 ? 'bg-white text-[#2D2223] shadow-xs'
                 : 'text-[#685859] hover:text-[#2D2223]'
             }`}
           >
-            Part 1 · Brief Report (Free)
+            <span className="sm:hidden">Brief (Free)</span>
+            <span className="hidden sm:inline">Part 1 · Brief Report (Free)</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={sectionMode === 'detailed_paid'}
             onClick={() => setSectionMode('detailed_paid')}
-            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-3 sm:px-4 h-9 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
               sectionMode === 'detailed_paid'
                 ? 'bg-[#8C3B56] text-white shadow-xs'
                 : 'text-[#8C3B56] hover:bg-[#FDF4F6]'
             }`}
           >
-            Part 2 · Detailed Report &amp; Doctor Review ($29)
+            <span className="sm:hidden">Detailed ($29)</span>
+            <span className="hidden sm:inline">Part 2 · Detailed &amp; Doctor ($29)</span>
           </button>
         </div>
       </section>
@@ -516,9 +512,9 @@ export const PatternReportView: React.FC<PatternReportViewProps> = ({
           PART 1: FREE BRIEF REPORT
       ====================================================================== */}
       {sectionMode === 'brief' && (
-        <div className="space-y-8">
+        <div className="space-y-5 sm:space-y-6">
           {/* Free Instant Health Snapshot */}
-          <section className="bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-5">
+          <section className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3.5 sm:space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-base font-semibold text-[#2D2223]">
@@ -533,7 +529,7 @@ export const PatternReportView: React.FC<PatternReportViewProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
               <div className="border border-[#E7DDD7] rounded-lg p-4 bg-[#FBF8F6] space-y-1">
                 <p className="text-xs text-[#685859]">Baseline Body &amp; BMI</p>
                 <p className="font-mono font-semibold text-base tabular-nums text-[#2D2223]">
@@ -622,7 +618,7 @@ export const PatternReportView: React.FC<PatternReportViewProps> = ({
           </section>
 
           {/* Generate Free Brief AI Summary */}
-          <section className="no-print bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-4">
+          <section className="no-print bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-base font-semibold text-[#2D2223]">
@@ -753,7 +749,7 @@ export const PatternReportView: React.FC<PatternReportViewProps> = ({
 
           {/* Rendered Free Brief Report */}
           {report && (
-            <article className="bg-white border border-[#E7DDD7] rounded-xl p-6 sm:p-8 space-y-6">
+            <article className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-6 space-y-5">
               <header className="border-b border-[#E7DDD7] pb-4 space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8A797A] font-mono tabular-nums">
                   <span>
@@ -905,7 +901,7 @@ export const PatternReportView: React.FC<PatternReportViewProps> = ({
           </section>
 
           {/* Free Q&A */}
-          <section className="no-print bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-4">
+          <section className="no-print bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3.5">
             <div>
               <h2 className="font-display text-base font-semibold text-[#2D2223]">
                 Ask Your Monthly Data (Free Advisory Q&amp;A)
@@ -998,9 +994,9 @@ export const PatternReportView: React.FC<PatternReportViewProps> = ({
           PART 2: PAID DETAILED MONTHLY HEALTH REPORT + HUMAN-CONFIRMATION + REAL-DOCTOR REVIEW
       ====================================================================== */}
       {sectionMode === 'detailed_paid' && (
-        <div className="space-y-8">
+        <div className="space-y-5 sm:space-y-6">
           {/* Paid Service Overview */}
-          <section className="bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-4">
+          <section className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3.5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E7DDD7] pb-4">
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-[#8C3B56]">
@@ -1299,7 +1295,7 @@ export const PatternReportView: React.FC<PatternReportViewProps> = ({
 
           {/* Rendered Paid Detailed Monthly Health Report */}
           {detailedReport && (
-            <article className="bg-white border border-[#E7DDD7] rounded-xl p-6 sm:p-8 space-y-7">
+            <article className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-6 space-y-5">
               <header className="border-b border-[#E7DDD7] pb-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#356859] bg-[#F2F7F5] border border-[#C8DDD5] px-3 py-1 rounded-md">

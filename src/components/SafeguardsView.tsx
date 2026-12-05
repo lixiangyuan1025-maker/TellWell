@@ -80,63 +80,57 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
   };
 
   return (
-    <div className="space-y-8">
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#E7DDD7]">
-        <div className="space-y-2 max-w-2xl">
-          <p className="text-xs font-medium text-[#8C3B56]">
-            AI Governance, Guardrails &amp; Data Protection Tips
-          </p>
-          <h1
-            className="font-display text-3xl font-bold tracking-tight text-[#2D2223]"
-            style={{ textWrap: 'balance' }}
-          >
-            AI Safeguards &amp; Data Protection
+    <div className="space-y-5 sm:space-y-6">
+      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-4 border-b border-[#E7DDD7]">
+        <div className="space-y-0.5 max-w-xl">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#2D2223]">
+            AI Safeguards
           </h1>
-          <p className="text-sm text-[#685859] leading-relaxed">
-            Inspect which confirmed records enter AI processing, test deterministic Input/Output Guardrails, review PII-masked audit logs, and read practical data-usage tips.
+          <p className="text-xs sm:text-sm text-[#685859]">
+            Admitted records, guardrail tester, PII-masked logs, and privacy tips.
           </p>
         </div>
 
         <div
           role="tablist"
-          className="inline-flex items-center gap-1 p-1 bg-[#F4EDE9] rounded-lg shrink-0"
+          className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 bg-[#F4EDE9] rounded-lg shrink-0"
         >
           <button
             type="button"
             role="tab"
             aria-selected={sectionTab === 'controls'}
             onClick={() => setSectionTab('controls')}
-            className={`px-3.5 py-2 text-xs font-medium rounded-md whitespace-nowrap ${
+            className={`px-3 h-9 text-xs font-medium rounded-md whitespace-nowrap ${
               sectionTab === 'controls'
                 ? 'bg-white text-[#2D2223] shadow-xs'
                 : 'text-[#685859] hover:text-[#2D2223]'
             }`}
           >
-            Guardrails &amp; Audit Logs
+            Guardrails &amp; Logs
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={sectionTab === 'tips_architecture'}
             onClick={() => setSectionTab('tips_architecture')}
-            className={`px-3.5 py-2 text-xs font-medium rounded-md whitespace-nowrap ${
+            className={`px-3 h-9 text-xs font-medium rounded-md whitespace-nowrap ${
               sectionTab === 'tips_architecture'
                 ? 'bg-white text-[#2D2223] shadow-xs'
                 : 'text-[#685859] hover:text-[#2D2223]'
             }`}
           >
-            Data Tips &amp; Lean Canvas
+            Tips &amp; Canvas
           </button>
         </div>
       </section>
 
       {sectionTab === 'tips_architecture' ? (
-        <div className="space-y-8">
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-5">
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {DATA_PROTECTION_TIPS.map((tip) => (
               <div
                 key={tip.title}
-                className="bg-white border border-[#E7DDD7] rounded-xl p-5 space-y-2"
+                className="bg-white border border-[#E7DDD7] rounded-xl p-4 space-y-1.5"
               >
                 <div className="flex items-center gap-2 text-[#8C3B56]">
                   <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -151,7 +145,7 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
             ))}
           </section>
 
-          <section className="bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-4">
+          <section className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-display text-base font-semibold text-[#2D2223]">
@@ -173,7 +167,7 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
           </section>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-5 sm:space-y-6">
           {/* Concise Data Usage Tip Strip */}
           <section className="bg-[#FBF8F6] border border-[#E7DDD7] rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-[#685859]">
             <p>
@@ -192,7 +186,7 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
 
           {/* 01. Reference Data Scope */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-3">
+            <div className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-base font-semibold text-[#2D2223]">
                   01-A. Admitted Context (Human-Confirmed)
@@ -233,7 +227,7 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
               </div>
             </div>
 
-            <div className="bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-3">
+            <div className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-base font-semibold text-[#2D2223]">
                   01-B. Excluded Drafts (Blocked by Gate)
@@ -276,7 +270,7 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
 
           {/* 02. Input Guardrail Sandbox + System Prompt */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-4">
+            <div className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3.5">
               <div>
                 <h2 className="font-display text-base font-semibold text-[#2D2223]">
                   02. Input Guardrail Sandbox (Code-Enforced)
@@ -346,7 +340,7 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
               )}
             </div>
 
-            <div className="bg-white border border-[#E7DDD7] rounded-xl p-6 space-y-3">
+            <div className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-base font-semibold text-[#2D2223]">
                   02-B. Active System Prompt Contract

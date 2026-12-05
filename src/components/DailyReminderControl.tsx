@@ -139,16 +139,16 @@ export const DailyReminderControl: React.FC<DailyReminderControlProps> = ({
             ? `Daily reminder active at ${reminder.time}`
             : 'Set daily check-in reminder alarm'
         }
-        className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56] ${
+        className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 h-10 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C3B56] ${
           reminder.enabled
             ? 'bg-[#FDF4F6] text-[#8C3B56] border-[#E9CFD7] hover:bg-[#F8E6EB]'
             : 'bg-white text-[#2D2223] border-[#DFD2CB] hover:bg-[#FBF8F6]'
         }`}
       >
         {reminder.enabled ? (
-          <BellRing className="w-4 h-4 text-[#8C3B56]" aria-hidden="true" />
+          <BellRing className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#8C3B56]" aria-hidden="true" />
         ) : (
-          <Bell className="w-4 h-4 text-[#685859]" aria-hidden="true" />
+          <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#685859]" aria-hidden="true" />
         )}
         {reminder.enabled ? (
           <span className="font-mono tabular-nums text-xs sm:text-sm">
@@ -163,12 +163,18 @@ export const DailyReminderControl: React.FC<DailyReminderControlProps> = ({
       </button>
 
       {isOpen && (
-        <form
-          role="dialog"
-          aria-label="Daily Check-In Reminder Settings"
-          onSubmit={handleSave}
-          className="absolute left-0 lg:left-auto lg:right-0 mt-2 z-40 w-[310px] sm:w-[344px] bg-white border border-[#DFD2CB] rounded-xl shadow-lg p-5 space-y-4"
-        >
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 z-40 bg-[#2D2223]/25 sm:hidden"
+          />
+          <form
+            role="dialog"
+            aria-label="Daily Check-In Reminder Settings"
+            onSubmit={handleSave}
+            className="fixed inset-x-0 bottom-0 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 z-50 w-full sm:w-[340px] max-h-[82vh] overflow-y-auto bg-white border-t sm:border border-[#DFD2CB] rounded-t-2xl sm:rounded-xl shadow-2xl sm:shadow-lg p-4 sm:p-5 pb-safe space-y-3.5"
+          >
           <div className="flex items-start justify-between gap-3 border-b border-[#E7DDD7] pb-3">
             <div>
               <h3 className="font-display text-sm font-semibold text-[#2D2223]">
@@ -302,7 +308,7 @@ export const DailyReminderControl: React.FC<DailyReminderControlProps> = ({
                     aria-label={name}
                     aria-pressed={active}
                     onClick={() => toggleDay(day)}
-                    className={`h-8 text-xs font-medium rounded-md border transition-colors ${
+                    className={`h-9 sm:h-8 text-xs font-medium rounded-md border transition-colors ${
                       active
                         ? 'bg-[#8C3B56] text-white border-[#8C3B56]'
                         : 'bg-[#FBF8F6] text-[#685859] border-[#E7DDD7] hover:text-[#2D2223]'
@@ -393,7 +399,8 @@ export const DailyReminderControl: React.FC<DailyReminderControlProps> = ({
               )}
             </button>
           </div>
-        </form>
+          </form>
+        </>
       )}
     </div>
   );

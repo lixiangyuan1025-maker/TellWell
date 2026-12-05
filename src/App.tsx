@@ -23,7 +23,7 @@ import { LogEntryModal } from './components/LogEntryModal.tsx';
 import { PatternReportView } from './components/PatternReportView.tsx';
 import { SafeguardsView } from './components/SafeguardsView.tsx';
 import { TimelineView } from './components/TimelineView.tsx';
-import { TopBar, type ActiveTab } from './components/TopBar.tsx';
+import { MobileBottomNav, TopBar, type ActiveTab } from './components/TopBar.tsx';
 
 const STORAGE_KEY = 'cycleledger_timeline_entries_v4';
 const PROFILE_STORAGE_KEY = 'cycleledger_user_profile_v2';
@@ -387,7 +387,7 @@ export default function App() {
           role="status"
           className="no-print bg-[#FDF4F6] border-b border-[#E9CFD7]"
         >
-          <div className="max-w-7xl mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2.5 text-[#2D2223]">
               <BellRing
                 className="w-4 h-4 text-[#8C3B56] shrink-0"
@@ -421,7 +421,7 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6 pb-8">
         {activeTab === 'hub' && (
           <TimelineView
             entries={entries}
@@ -479,21 +479,23 @@ export default function App() {
         )}
       </main>
 
-      <footer className="no-print border-t border-[#E7DDD7] bg-white mt-12">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#685859]">
-          <div className="flex flex-col">
+      <footer className="no-print border-t border-[#E7DDD7] bg-white mt-6 sm:mt-10 pb-16 md:pb-0">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] sm:text-xs text-[#685859]">
+          <div className="flex items-baseline gap-2">
             <span className="font-display font-semibold text-[#2D2223]">
               TellWell
             </span>
-            <span className="text-[11px] text-[#685859]">
+            <span className="text-[10px] sm:text-[11px] text-[#8A797A]">
               Tell it well, live well.
             </span>
           </div>
-          <span>
-            Tip: Free AI summaries are advisory only; upgrade to Detailed Monthly Report or Doctor Consult for clinician-reviewed advice.
+          <span className="text-[#8A797A]">
+            AI notes are advisory only — use Detailed Report or Doctor Consult for clinician review.
           </span>
         </div>
       </footer>
+
+      <MobileBottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
 
       <AdvisoryChatWidget
         entries={entries}
