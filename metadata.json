@@ -1,0 +1,6 @@
+{
+  "name": "CycleLedger",
+  "description": "Human-confirmed longitudinal women's health timeline and rule-first, AI-assisted monthly pattern organizer for clinical visit preparation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
