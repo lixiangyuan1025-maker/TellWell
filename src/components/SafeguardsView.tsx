@@ -1,5 +1,14 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Info, ShieldAlert, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  CheckCircle2,
+  Info,
+  Maximize2,
+  ShieldAlert,
+  ShieldCheck,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import type {
   AuditLogEntry,
   DeterministicSummary,
@@ -58,6 +67,23 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
   const [testResult, setTestResult] = useState<GuardrailResult | null>(null);
   const [isTesting, setIsTesting] = useState(false);
   const [activeLogTab, setActiveLogTab] = useState<LogTab>('evaluation');
+  const [mobileCanvasZoom, setMobileCanvasZoom] = useState<'fit' | 'scroll'>(
+    'fit'
+  );
+  const [isCanvasOpen, setIsCanvasOpen] = useState(false);
+  const [lightboxZoomed, setLightboxZoomed] = useState(false);
+
+  useEffect(() => {
+    if (!isCanvasOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsCanvasOpen(false);
+        setLightboxZoomed(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isCanvasOpen]);
 
   const confirmed = entries.filter((e) => e.confirmed);
   const excluded = entries.filter((e) => !e.confirmed);
@@ -145,25 +171,97 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
             ))}
           </section>
 
-          <section className="bg-white border border-[#E7DDD7] rounded-xl p-4 sm:p-5 space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
+          <section className="bg-white border border-[#E7DDD7] rounded-xl p-3.5 sm:p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="min-w-0">
                 <h2 className="font-display text-base font-semibold text-[#2D2223]">
                   Simple AI Agent Architecture &amp; Updated Lean Canvas
                 </h2>
-                <p className="text-xs text-[#685859] mt-0.5">
+                <p className="text-xs text-[#685859] mt-0.5 leading-relaxed">
                   Confirmed records ({deterministicSummary.confirmedCount}) → Rule-First KPIs → Input Guardrail → Gemini Advisory Synthesis → Output Guardrail.
                 </p>
               </div>
+              <div className="flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
+                <div
+                  role="group"
+                  aria-label="Mobile canvas display size"
+                  className="md:hidden inline-flex items-center gap-0.5 p-0.5 bg-[#F4EDE9] rounded-lg"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setMobileCanvasZoom('fit')}
+                    aria-pressed={mobileCanvasZoom === 'fit'}
+                    className={`px-2.5 h-7 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                      mobileCanvasZoom === 'fit'
+                        ? 'bg-white text-[#2D2223] shadow-xs'
+                        : 'text-[#685859]'
+                    }`}
+                  >
+                    Fit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileCanvasZoom('scroll')}
+                    aria-pressed={mobileCanvasZoom === 'scroll'}
+                    className={`px-2.5 h-7 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                      mobileCanvasZoom === 'scroll'
+                        ? 'bg-white text-[#2D2223] shadow-xs'
+                        : 'text-[#685859]'
+                    }`}
+                  >
+                    Readable
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLightboxZoomed(false);
+                    setIsCanvasOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium text-[#8C3B56] bg-[#FDF4F6] border border-[#E9CFD7] rounded-lg hover:bg-[#F9E7EC] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Expand</span>
+                </button>
+              </div>
             </div>
-            <div className="border border-[#E7DDD7] rounded-lg overflow-hidden bg-[#FBF8F6]">
-              <img
-                src="/assets/aistudio/777c27459b938f652eb719b9a3f9238e_d1fe0cf3.png"
-                alt="Updated Women's Health Longitudinal Monitoring Lean Canvas"
-                referrerPolicy="no-referrer"
-                className="w-full max-w-4xl mx-auto h-auto block"
-              />
+
+            <div
+              className={`border border-[#E7DDD7] rounded-lg bg-white ${
+                mobileCanvasZoom === 'scroll'
+                  ? 'overflow-x-auto overscroll-x-contain'
+                  : 'overflow-hidden'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setLightboxZoomed(false);
+                  setIsCanvasOpen(true);
+                }}
+                aria-label="Expand TellWell Lean Canvas"
+                className={`block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8C3B56] cursor-zoom-in ${
+                  mobileCanvasZoom === 'scroll' ? 'w-max md:w-full' : 'w-full'
+                }`}
+              >
+                <img
+                  src="/assets/aistudio/canvas_d2a6c67f.png"
+                  alt="TellWell Lean Canvas showing Problem, Solution, Unique value, Unfair advantage, Channels, Customers, Key metrics, Cost structure, and Revenue streams"
+                  width={2060}
+                  height={870}
+                  className={
+                    mobileCanvasZoom === 'scroll'
+                      ? 'w-[760px] max-w-none md:w-full md:max-w-full h-auto block p-1 sm:p-2'
+                      : 'w-full max-w-full h-auto object-contain block p-1 sm:p-2'
+                  }
+                />
+              </button>
             </div>
+            <p className="md:hidden text-[11px] text-[#8A797A]">
+              {mobileCanvasZoom === 'scroll'
+                ? 'Swipe sideways to read each column, or tap to open full view.'
+                : 'Fitted to mobile screen — tap Readable to pan at full clarity, or tap the image to expand.'}
+            </p>
           </section>
         </div>
       ) : (
@@ -595,6 +693,79 @@ export const SafeguardsView: React.FC<SafeguardsViewProps> = ({
               )}
             </div>
           </section>
+        </div>
+      )}
+
+      {isCanvasOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="TellWell Lean Canvas Full View"
+          className="fixed inset-0 z-50 bg-[#2D2223]/80 backdrop-blur-[2px] flex flex-col p-2.5 sm:p-6"
+          onClick={() => {
+            setIsCanvasOpen(false);
+            setLightboxZoomed(false);
+          }}
+        >
+          <div
+            className="flex items-center justify-between gap-2 pb-2.5 text-white shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="font-display text-xs sm:text-sm font-semibold truncate">
+              TellWell Lean Canvas
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setLightboxZoomed((z) => !z)}
+                className="inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium bg-white/15 hover:bg-white/25 text-white rounded-lg transition-colors whitespace-nowrap"
+              >
+                {lightboxZoomed ? (
+                  <>
+                    <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Fit</span>
+                  </>
+                ) : (
+                  <>
+                    <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Zoom</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCanvasOpen(false);
+                  setLightboxZoomed(false);
+                }}
+                aria-label="Close canvas view"
+                className="inline-flex items-center justify-center w-8 h-8 bg-white/15 hover:bg-white/25 text-white rounded-lg transition-colors"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            className={`flex-1 min-h-0 rounded-xl bg-white border border-[#E7DDD7] overflow-auto overscroll-contain ${
+              lightboxZoomed
+                ? 'p-2 sm:p-4'
+                : 'flex items-center justify-center p-2 sm:p-4'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src="/assets/aistudio/canvas_d2a6c67f.png"
+              alt="TellWell Lean Canvas full view"
+              width={2060}
+              height={870}
+              className={
+                lightboxZoomed
+                  ? 'w-[1050px] sm:w-[1400px] max-w-none h-auto block'
+                  : 'max-w-full max-h-full w-auto h-auto object-contain block mx-auto'
+              }
+            />
+          </div>
         </div>
       )}
     </div>
